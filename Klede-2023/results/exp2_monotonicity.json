@@ -1,0 +1,187 @@
+{
+  "N": 6,
+  "counts": {
+    "PMI_2": {
+      "tested": 651,
+      "strict_inc": 606,
+      "ties": 45,
+      "strict_dec": 0
+    },
+    "PMI_1": {
+      "tested": 651,
+      "strict_inc": 606,
+      "ties": 45,
+      "strict_dec": 0
+    },
+    "SMI_1": {
+      "tested": 651,
+      "strict_inc": 642,
+      "ties": 4,
+      "strict_dec": 5
+    },
+    "SMI_2": {
+      "tested": 651,
+      "strict_inc": 642,
+      "ties": 4,
+      "strict_dec": 5
+    }
+  },
+  "counterexamples": {
+    "SMI_1": {
+      "operation": "perfect_split",
+      "score_before": -1.069045,
+      "score_after": -1.224745,
+      "A": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0
+      ],
+      "B_before": [
+        1,
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "B_after": [
+        3,
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "cm_before": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "cm_after": [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "SMI_2": {
+      "operation": "perfect_split",
+      "score_before": -1.069045,
+      "score_after": -1.224745,
+      "A": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0
+      ],
+      "B_before": [
+        1,
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "B_after": [
+        3,
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "cm_before": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "cm_after": [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "PMI_1": null,
+    "PMI_2": null
+  },
+  "superadditivity_gq_check": {
+    "q=0.5": {
+      "min_superadditivity_diff": -2.17024428,
+      "holds": false
+    },
+    "q=0.9": {
+      "min_superadditivity_diff": -1.42489148,
+      "holds": false
+    },
+    "q=1.0": {
+      "min_superadditivity_diff": -0.0,
+      "holds": true
+    },
+    "q=1.5": {
+      "min_superadditivity_diff": 0.0,
+      "holds": true
+    },
+    "q=2.0": {
+      "min_superadditivity_diff": 0.0,
+      "holds": true
+    }
+  }
+}

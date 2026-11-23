@@ -1,0 +1,329 @@
+{
+  "total_elapsed_sec": 223.08,
+  "appendix_a_table3_verified": {
+    "NMI": "1/7",
+    "RI": "1/3",
+    "AMI_1": "11/21",
+    "AMI_2": "11/21",
+    "SMI_1": "25/42",
+    "SMI_2": "25/42",
+    "PMI_1_and_PMI_2_type1_mean": "1/2",
+    "PMI_1_and_PMI_2_N4_discrete_type2": "25/42 (skewed discrete atoms at N=4 break Eq. 16)"
+  },
+  "exp1_type2_selection_bias": {
+    "elapsed_sec": 44.86,
+    "stats": {
+      "MI": {
+        "probs": [
+          0.0,
+          0.0,
+          0.0,
+          0.0002,
+          0.0544,
+          0.9454
+        ],
+        "max_abs_dev_from_uniform": 0.7787,
+        "tv_distance": 0.7787
+      },
+      "AMI_1": {
+        "probs": [
+          0.0738,
+          0.1284,
+          0.1616,
+          0.1956,
+          0.2082,
+          0.2324
+        ],
+        "max_abs_dev_from_uniform": 0.0929,
+        "tv_distance": 0.1362
+      },
+      "PMI_1": {
+        "probs": [
+          0.1659,
+          0.1726,
+          0.1684,
+          0.1697,
+          0.1573,
+          0.1661
+        ],
+        "max_abs_dev_from_uniform": 0.0094,
+        "tv_distance": 0.0107
+      },
+      "RI": {
+        "probs": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "max_abs_dev_from_uniform": 0.8333,
+        "tv_distance": 0.8333
+      },
+      "AMI_2": {
+        "probs": [
+          0.1002,
+          0.177,
+          0.1944,
+          0.1896,
+          0.169,
+          0.1698
+        ],
+        "max_abs_dev_from_uniform": 0.0665,
+        "tv_distance": 0.0665
+      },
+      "PMI_2": {
+        "probs": [
+          0.1656,
+          0.169,
+          0.1765,
+          0.1679,
+          0.1566,
+          0.1644
+        ],
+        "max_abs_dev_from_uniform": 0.0101,
+        "tv_distance": 0.0134
+      },
+      "Phi_SMI_2": {
+        "probs": [
+          0.1596,
+          0.1694,
+          0.174,
+          0.1706,
+          0.1602,
+          0.1662
+        ],
+        "max_abs_dev_from_uniform": 0.0073,
+        "tv_distance": 0.014
+      }
+    }
+  },
+  "exp2_approx_and_monotonicity": {
+    "elapsed_sec": 103.32,
+    "panel_ab": {
+      "N": 100,
+      "SMI_2": 0.9686,
+      "PMI_2": 0.8373,
+      "Phi_SMI_2": 0.8336
+    },
+    "approx_quality": [
+      {
+        "N": 50,
+        "pearson_r": 0.99805,
+        "mae": 0.01918,
+        "max_abs_diff": 0.04408
+      },
+      {
+        "N": 100,
+        "pearson_r": 0.99859,
+        "mae": 0.01611,
+        "max_abs_diff": 0.03759
+      },
+      {
+        "N": 200,
+        "pearson_r": 0.999,
+        "mae": 0.01348,
+        "max_abs_diff": 0.03112
+      },
+      {
+        "N": 500,
+        "pearson_r": 0.99932,
+        "mae": 0.01097,
+        "max_abs_diff": 0.02555
+      },
+      {
+        "N": 1000,
+        "pearson_r": 0.99945,
+        "mae": 0.00994,
+        "max_abs_diff": 0.0241
+      }
+    ],
+    "monotonicity_counts": {
+      "PMI_2": {
+        "tested": 651,
+        "strict_inc": 606,
+        "ties": 45,
+        "strict_dec": 0
+      },
+      "PMI_1": {
+        "tested": 651,
+        "strict_inc": 606,
+        "ties": 45,
+        "strict_dec": 0
+      },
+      "SMI_1": {
+        "tested": 651,
+        "strict_inc": 642,
+        "ties": 4,
+        "strict_dec": 5
+      },
+      "SMI_2": {
+        "tested": 651,
+        "strict_inc": 642,
+        "ties": 4,
+        "strict_dec": 5
+      }
+    },
+    "monotonicity_counterexamples_found": {
+      "SMI_1": true,
+      "SMI_2": true,
+      "PMI_1": false,
+      "PMI_2": false
+    },
+    "superadditivity_gq_check": {
+      "q=0.5": {
+        "min_superadditivity_diff": -2.17024428,
+        "holds": false
+      },
+      "q=0.9": {
+        "min_superadditivity_diff": -1.42489148,
+        "holds": false
+      },
+      "q=1.0": {
+        "min_superadditivity_diff": -0.0,
+        "holds": true
+      },
+      "q=1.5": {
+        "min_superadditivity_diff": 0.0,
+        "holds": true
+      },
+      "q=2.0": {
+        "min_superadditivity_diff": 0.0,
+        "holds": true
+      }
+    }
+  },
+  "exp3_runtime_scaling": {
+    "elapsed_sec": 73.54,
+    "vs_N": [
+      {
+        "method": "SMI_1",
+        "N": 50,
+        "runtime_ms": 5.9957
+      },
+      {
+        "method": "SMI_1",
+        "N": 100,
+        "runtime_ms": 30.921
+      },
+      {
+        "method": "SMI_1",
+        "N": 200,
+        "runtime_ms": 202.9485
+      },
+      {
+        "method": "SMI_1",
+        "N": 350,
+        "runtime_ms": 948.4761
+      },
+      {
+        "method": "SMI_1",
+        "N": 500,
+        "runtime_ms": 5494.4531
+      },
+      {
+        "method": "SMI_2",
+        "N": 100,
+        "runtime_ms": 0.2275
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 100,
+        "runtime_ms": 18.5256
+      },
+      {
+        "method": "SMI_2",
+        "N": 300,
+        "runtime_ms": 0.1907
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 300,
+        "runtime_ms": 28.2336
+      },
+      {
+        "method": "SMI_2",
+        "N": 1000,
+        "runtime_ms": 0.1536
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 1000,
+        "runtime_ms": 31.2993
+      },
+      {
+        "method": "SMI_2",
+        "N": 3000,
+        "runtime_ms": 0.1936
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 3000,
+        "runtime_ms": 26.5206
+      },
+      {
+        "method": "SMI_2",
+        "N": 10000,
+        "runtime_ms": 0.1374
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 10000,
+        "runtime_ms": 42.7435
+      },
+      {
+        "method": "SMI_2",
+        "N": 30000,
+        "runtime_ms": 0.1649
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 30000,
+        "runtime_ms": 58.3308
+      },
+      {
+        "method": "SMI_2",
+        "N": 100000,
+        "runtime_ms": 0.186
+      },
+      {
+        "method": "PMI_2_MC",
+        "N": 100000,
+        "runtime_ms": 49.2075
+      }
+    ],
+    "vs_error": [
+      {
+        "method": "PMI_2_MC",
+        "error_mean": 0.001,
+        "runtime_ms": 3325.9198
+      },
+      {
+        "method": "PMI_2_MC",
+        "error_mean": 0.002,
+        "runtime_ms": 695.303
+      },
+      {
+        "method": "PMI_2_MC",
+        "error_mean": 0.005,
+        "runtime_ms": 116.5796
+      },
+      {
+        "method": "PMI_2_MC",
+        "error_mean": 0.01,
+        "runtime_ms": 30.9255
+      },
+      {
+        "method": "PMI_2_MC",
+        "error_mean": 0.02,
+        "runtime_ms": 7.7616
+      },
+      {
+        "method": "Phi_SMI_2",
+        "error_mean": 0.01016,
+        "runtime_ms": 0.2214
+      }
+    ]
+  }
+}

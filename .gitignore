@@ -1,0 +1,9 @@
+# Work in progress, not published yet
+/Newman-2020/
+
+# Raw data files (downloaded separately, not tracked)
+*.txt.gz
+
+# Python caches
+__pycache__/
+*.py[cod]

@@ -1,0 +1,194 @@
+{
+  "total_elapsed_sec": 209.83,
+  "exp1_random_baselines": {
+    "elapsed_sec": 127.02,
+    "key_points": {
+      "panel_a_N100_K20": {
+        "MI": 0.8618,
+        "NMI_max": 0.297,
+        "AMI_max": -0.0003,
+        "VI": 0.7992,
+        "RI": 0.8599,
+        "ARI": -0.0002
+      },
+      "panel_c_N100_K20": {
+        "MI": 1.3603,
+        "NMI_max": 0.4662,
+        "AMI_max": -0.0001,
+        "VI": 0.6938,
+        "RI": 0.9057,
+        "ARI": -0.0001
+      }
+    },
+    "max_abs_adjusted_mean": {
+      "a": {
+        "AMI_max": 0.0005,
+        "ARI": 0.00029
+      },
+      "b": {
+        "AMI_max": 8e-05,
+        "ARI": 3e-05
+      },
+      "c": {
+        "AMI_max": 0.00031,
+        "ARI": 0.00019
+      },
+      "d": {
+        "AMI_max": 5e-05,
+        "ARI": 2e-05
+      }
+    }
+  },
+  "exp2_theorem7_bounds": {
+    "elapsed_sec": 10.39,
+    "section_4_2_skewed": [
+      {
+        "N": 100,
+        "N_over_K": 10,
+        "exact_EMI": 0.4618,
+        "tight_bound": 0.5584,
+        "simple_bound": 0.5978,
+        "mc_MI_mean": 0.461,
+        "mc_NMI_max_mean": 0.2002
+      },
+      {
+        "N": 1000,
+        "N_over_K": 100,
+        "exact_EMI": 0.0422,
+        "tight_bound": 0.0764,
+        "simple_bound": 0.078,
+        "mc_MI_mean": 0.0422,
+        "mc_NMI_max_mean": 0.0183
+      }
+    ]
+  },
+  "exp3_synthetic_microarray": {
+    "elapsed_sec": 72.33,
+    "datasets": {
+      "Gaussian3": {
+        "N": 60,
+        "P": 600,
+        "K_true": 3,
+        "peaks": {
+          "MI": {
+            "K_star": 20,
+            "CI": 1.9235
+          },
+          "NMI_max": {
+            "K_star": 3,
+            "CI": 1.0
+          },
+          "AMI_max": {
+            "K_star": 3,
+            "CI": 1.0
+          },
+          "ARI": {
+            "K_star": 3,
+            "CI": 1.0
+          },
+          "RI": {
+            "K_star": 3,
+            "CI": 1.0
+          },
+          "VI": {
+            "K_star": 3,
+            "CI": 0.0
+          }
+        }
+      },
+      "Gaussian5": {
+        "N": 500,
+        "P": 2,
+        "K_true": 5,
+        "peaks": {
+          "MI": {
+            "K_star": 20,
+            "CI": 2.3943
+          },
+          "NMI_max": {
+            "K_star": 5,
+            "CI": 1.0
+          },
+          "AMI_max": {
+            "K_star": 5,
+            "CI": 1.0
+          },
+          "ARI": {
+            "K_star": 5,
+            "CI": 1.0
+          },
+          "RI": {
+            "K_star": 5,
+            "CI": 1.0
+          },
+          "VI": {
+            "K_star": 5,
+            "CI": 0.0
+          }
+        }
+      },
+      "Simulated4": {
+        "N": 40,
+        "P": 600,
+        "K_true": 4,
+        "peaks": {
+          "MI": {
+            "K_star": 20,
+            "CI": 2.2798
+          },
+          "NMI_max": {
+            "K_star": 4,
+            "CI": 0.9402
+          },
+          "AMI_max": {
+            "K_star": 4,
+            "CI": 0.9335
+          },
+          "ARI": {
+            "K_star": 4,
+            "CI": 0.9236
+          },
+          "RI": {
+            "K_star": 4,
+            "CI": 0.9691
+          },
+          "VI": {
+            "K_star": 4,
+            "CI": 0.0862
+          }
+        }
+      },
+      "Simulated6": {
+        "N": 60,
+        "P": 600,
+        "K_true": 6,
+        "peaks": {
+          "MI": {
+            "K_star": 20,
+            "CI": 2.198
+          },
+          "NMI_max": {
+            "K_star": 6,
+            "CI": 0.9213
+          },
+          "AMI_max": {
+            "K_star": 6,
+            "CI": 0.9084
+          },
+          "ARI": {
+            "K_star": 6,
+            "CI": 0.8736
+          },
+          "RI": {
+            "K_star": 7,
+            "CI": 0.9633
+          },
+          "VI": {
+            "K_star": 6,
+            "CI": 0.1177
+          }
+        }
+      }
+    }
+  }
+}
