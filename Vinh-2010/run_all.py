@@ -9,31 +9,87 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import json
 from pathlib import Path
+import sys
 import time
 
 from metrics import verify_metrics
 from exp1_random_baselines import run_exp1
 from exp2_theorem7_bounds import run_exp2
 from exp3_synthetic_microarray import run_exp3
+from exp4_real_microarray import run_exp4
+
+
+def _build_exp4_summary(res4: dict) -> dict:
+    return {
+        "elapsed_sec": round(res4["elapsed_sec"], 2),
+        "filter_counts_to_999": res4["filter_counts"],
+        "theorem7_bounds_N38": [
+            {
+                "K": r["K"],
+                "exact_EMI": round(r["exact_EMI"], 4),
+                "tight_bound": round(r["tight_bound"], 4),
+                "simple_bound": round(r["simple_bound"], 4),
+                "max_MI_lnK": round(r["max_MI_lnK"], 4),
+            }
+            for r in res4["bounds"]
+            if r["K"] in (2, 3, 5, 10)
+        ],
+        "ci_peaks": {
+            name: {
+                "N": d["N"],
+                "P": d["P"],
+                "peaks": {
+                    m: {"K_star": pk["K_star"], "CI": round(pk["score"], 4)}
+                    for m, pk in d["peaks"].items()
+                },
+            }
+            for name, d in res4["ci_summaries"].items()
+        },
+        "external_vs_actual_csv_peaks": {
+            name: {
+                m: {"K_star": pk["K_star"], "score": round(pk["score"], 4)}
+                for m, pk in d["peaks"].items()
+            }
+            for name, d in res4["ext_summaries"].items()
+        },
+        "sensitivity_Leukemia_38_raw_no_z": {
+            m: {"K_star": pk["K_star"], "CI": round(pk["score"], 4)}
+            for m, pk in res4["sensitivity_raw_no_z"]["peaks"].items()
+        },
+    }
 
 
 def main() -> None:
     base_dir = Path(__file__).resolve().parent
     results_dir = base_dir / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = results_dir / "summary.json"
+    only_exp4 = "--only-exp4" in sys.argv[1:]
+
+    if only_exp4:
+        print("=== [Exp 4 only] Running Real Microarray Leukemia Experiment ===")
+        res4 = run_exp4(output_dir=results_dir)
+        summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
+        summary["exp4_real_microarray"] = _build_exp4_summary(res4)
+        summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        print(f"Updated {summary_path} with exp4_real_microarray.")
+        return
 
     t0 = time.perf_counter()
-    print("=== [0/3] Verifying metrics & Section 4.2 exact arithmetic ===")
+    print("=== [0/4] Verifying metrics & Section 4.2 exact arithmetic ===")
     verify_metrics()
 
-    print("\n=== [1/3] Running Experiment 1: Random Baselines (Figs. 1 & 2) ===")
+    print("\n=== [1/4] Running Experiment 1: Random Baselines (Figs. 1 & 2) ===")
     res1 = run_exp1(output_dir=results_dir)
 
-    print("\n=== [2/3] Running Experiment 2: Theorem 7 Upper Bounds (Section 4.2) ===")
+    print("\n=== [2/4] Running Experiment 2: Theorem 7 Upper Bounds (Section 4.2) ===")
     res2 = run_exp2(output_dir=results_dir)
 
-    print("\n=== [3/3] Running Experiment 3: Synthetic Microarray CI (Fig. 3a-d) ===")
+    print("\n=== [3/4] Running Experiment 3: Synthetic Microarray CI (Fig. 3a-d) ===")
     res3 = run_exp3(output_dir=results_dir)
+
+    print("\n=== [4/4] Running Experiment 4: Real Microarray Leukemia (Fig. 3e & N=72) ===")
+    res4 = run_exp4(output_dir=results_dir)
 
     total_time = time.perf_counter() - t0
 
@@ -84,6 +140,7 @@ def main() -> None:
                 for name, d in res3["datasets"].items()
             },
         },
+        "exp4_real_microarray": _build_exp4_summary(res4),
     }
 
     for p_key in ("a", "c"):
@@ -93,7 +150,6 @@ def main() -> None:
             for m in ("MI", "NMI_max", "AMI_max", "VI", "RI", "ARI")
         }
 
-    summary_path = results_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(f"\n=== ALL DONE in {total_time:.2f}s ===")

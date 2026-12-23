@@ -325,5 +325,96 @@
         "runtime_ms": 0.2214
       }
     ]
+  },
+  "exp4_real_email_eu_core": {
+    "elapsed_sec": 68.64,
+    "n_reps": 100,
+    "k_true": 30,
+    "mean_N_sub": 707.56,
+    "phi_smi2_float64_saturated": "2142/2200",
+    "exp4a_22configs": {
+      "RI": {
+        "E_k_selected": 39.23,
+        "std_k_selected": 8.079,
+        "MAE_k_true": 10.91,
+        "family_rates": {
+          "Leiden": 0.81,
+          "Louvain": 0.18,
+          "Map Eq.": 0.01,
+          "LPA": 0.0,
+          "Deg-LPA": 0.0
+        }
+      },
+      "AMI_1": {
+        "E_k_selected": 33.67,
+        "std_k_selected": 8.169,
+        "MAE_k_true": 7.49,
+        "family_rates": {
+          "Leiden": 0.84,
+          "Louvain": 0.13,
+          "Map Eq.": 0.03,
+          "LPA": 0.0,
+          "Deg-LPA": 0.0
+        }
+      },
+      "AMI_2": {
+        "E_k_selected": 29.49,
+        "std_k_selected": 9.628,
+        "MAE_k_true": 8.41,
+        "family_rates": {
+          "Leiden": 0.81,
+          "Louvain": 0.18,
+          "Map Eq.": 0.01,
+          "LPA": 0.0,
+          "Deg-LPA": 0.0
+        }
+      },
+      "PMI_2": {
+        "E_k_selected": 22.96,
+        "std_k_selected": 12.462,
+        "MAE_k_true": 13.16,
+        "family_rates": {
+          "Leiden": 0.9,
+          "Louvain": 0.1,
+          "Map Eq.": 0.0,
+          "LPA": 0.0,
+          "Deg-LPA": 0.0
+        }
+      }
+    },
+    "exp4b_resolution_sweep": {
+      "RI": {
+        "E_k_selected": 40.59,
+        "MAE_k_true": 12.11,
+        "mean_gamma": 3.76
+      },
+      "AMI_1": {
+        "E_k_selected": 33.06,
+        "MAE_k_true": 6.74,
+        "mean_gamma": 3.13
+      },
+      "AMI_2": {
+        "E_k_selected": 28.68,
+        "MAE_k_true": 7.4,
+        "mean_gamma": 2.75
+      },
+      "PMI_2": {
+        "E_k_selected": 24.73,
+        "MAE_k_true": 11.63,
+        "mean_gamma": 2.47
+      }
+    },
+    "disagreement_counts": {
+      "4A_RI_vs_AMI_2": 64,
+      "4A_AMI_2_vs_PMI_2": 77,
+      "4B_RI_vs_PMI_2": 76,
+      "4B_AMI_2_vs_PMI_2": 56
+    },
+    "sweep_peak_k_mean": {
+      "RI": 42.72,
+      "AMI_1": 32.35,
+      "AMI_2": 25.71,
+      "PMI_2": 25.71
+    }
   }
 }

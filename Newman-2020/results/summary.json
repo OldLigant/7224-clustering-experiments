@@ -1,0 +1,266 @@
+{
+  "total_elapsed_sec": 94.65,
+  "exp1_zachary_karate": {
+    "elapsed_sec": 5.159921500016935,
+    "records": {
+      "algo_dcsbm_2g_vs_table1": {
+        "key": "algo_dcsbm_2g_vs_table1",
+        "description": "DC-SBM 2-grp (algo, Table 1 GT)",
+        "R": 2,
+        "S": 2,
+        "Omega_exact": 17,
+        "objective_LL_or_Q": -739.3884,
+        "I_0": 0.7926,
+        "MI_plugin": 0.8361,
+        "log2_Omega_over_n": 0.1202,
+        "RMI": 0.6724,
+        "RMI_DE": 0.6772,
+        "NRMI": 0.8483,
+        "NMI": 0.8372,
+        "AMI": 0.8335,
+        "ARI": 0.8823,
+        "VI_norm": 0.2801,
+        "SMI_2": 20.3306
+      },
+      "algo_mod_4g_vs_table1": {
+        "key": "algo_mod_4g_vs_table1",
+        "description": "Modularity 4-grp (algo Q_max, Table 1 GT)",
+        "R": 2,
+        "S": 4,
+        "Omega_exact": 428,
+        "objective_LL_or_Q": 0.4198,
+        "I_0": 0.9129,
+        "MI_plugin": 0.9975,
+        "log2_Omega_over_n": 0.2571,
+        "RMI": 0.6558,
+        "RMI_DE": 0.6563,
+        "NRMI": 0.6797,
+        "NMI": 0.6873,
+        "AMI": 0.6712,
+        "ARI": 0.5414,
+        "VI_norm": 0.4765,
+        "SMI_2": 14.5549
+      },
+      "fig2_dcsbm_2g_exact": {
+        "key": "fig2_dcsbm_2g_exact",
+        "description": "DC-SBM 2-grp (Newman Fig. 2a exact table)",
+        "R": 2,
+        "S": 2,
+        "Omega_exact": 16,
+        "objective_LL_or_Q": NaN,
+        "I_0": 0.7879,
+        "MI_plugin": 0.8313,
+        "log2_Omega_over_n": 0.1176,
+        "RMI": 0.6703,
+        "RMI_DE": 0.6733,
+        "NRMI": 0.8481,
+        "NMI": 0.8365,
+        "AMI": 0.8328,
+        "ARI": 0.8823,
+        "VI_norm": 0.2811,
+        "SMI_2": 20.605
+      },
+      "fig2_mod_4g_exact": {
+        "key": "fig2_mod_4g_exact",
+        "description": "Modularity 4-grp (Newman Fig. 2b exact table)",
+        "R": 2,
+        "S": 4,
+        "Omega_exact": 428,
+        "objective_LL_or_Q": 0.4188,
+        "I_0": 0.8074,
+        "MI_plugin": 0.8514,
+        "log2_Omega_over_n": 0.2571,
+        "RMI": 0.5503,
+        "RMI_DE": 0.5508,
+        "NRMI": 0.5704,
+        "NMI": 0.5866,
+        "AMI": 0.5653,
+        "ARI": 0.4619,
+        "VI_norm": 0.5849,
+        "SMI_2": 12.4188
+      },
+      "algo_dcsbm_2g_vs_nx_gt": {
+        "key": "algo_dcsbm_2g_vs_nx_gt",
+        "description": "DC-SBM 2-grp (algo, NetworkX GT)",
+        "R": 2,
+        "S": 2,
+        "Omega_exact": 18,
+        "objective_LL_or_Q": -739.3884,
+        "I_0": 0.6749,
+        "MI_plugin": 0.6772,
+        "log2_Omega_over_n": 0.1226,
+        "RMI": 0.5522,
+        "RMI_DE": 0.5592,
+        "NRMI": 0.6967,
+        "NMI": 0.6772,
+        "AMI": 0.6699,
+        "ARI": 0.7716,
+        "VI_norm": 0.488,
+        "SMI_2": 17.7138
+      },
+      "algo_mod_4g_vs_nx_gt": {
+        "key": "algo_mod_4g_vs_nx_gt",
+        "description": "Modularity 4-grp (algo Q_max, NetworkX GT)",
+        "R": 2,
+        "S": 4,
+        "Omega_exact": 434,
+        "objective_LL_or_Q": 0.4198,
+        "I_0": 0.8099,
+        "MI_plugin": 0.8539,
+        "log2_Omega_over_n": 0.2577,
+        "RMI": 0.5522,
+        "RMI_DE": 0.5528,
+        "NRMI": 0.5723,
+        "NMI": 0.5878,
+        "AMI": 0.5667,
+        "ARI": 0.4646,
+        "VI_norm": 0.5837,
+        "SMI_2": 12.4883
+      }
+    },
+    "dcsbm_wrong_nodes_1idx": [
+      10
+    ],
+    "modularity_Q_max": 0.41979,
+    "modularity_Q_fig2_variant": 0.4188
+  },
+  "exp2_wine_clustering": {
+    "elapsed_sec": 25.81,
+    "uci_wine_dropped_features": [
+      "nonflavanoid_phenols"
+    ],
+    "uci_wine_K3_errors": 5,
+    "uci_wine_peaks": {
+      "I_0": {
+        "K_star": 4,
+        "score": 1.4114
+      },
+      "RMI": {
+        "K_star": 3,
+        "score": 1.2656
+      },
+      "NRMI": {
+        "K_star": 3,
+        "score": 0.8958
+      },
+      "NMI": {
+        "K_star": 3,
+        "score": 0.892
+      },
+      "AMI": {
+        "K_star": 3,
+        "score": 0.8909
+      },
+      "ARI": {
+        "K_star": 3,
+        "score": 0.9134
+      },
+      "SMI_2": {
+        "K_star": 3,
+        "score": 114.5584
+      }
+    },
+    "wine_quality_peaks": {
+      "Red+White (Color, N=6497)": {
+        "I_0": {
+          "K_star": 2,
+          "score": 0.7095
+        },
+        "RMI": {
+          "K_star": 2,
+          "score": 0.7079
+        },
+        "NRMI": {
+          "K_star": 2,
+          "score": 0.8764
+        },
+        "NMI": {
+          "K_star": 2,
+          "score": 0.8753
+        },
+        "AMI": {
+          "K_star": 2,
+          "score": 0.8753
+        },
+        "ARI": {
+          "K_star": 2,
+          "score": 0.941
+        }
+      },
+      "Red (Quality, N=1599)": {
+        "I_0": {
+          "K_star": 12,
+          "score": 0.3157
+        },
+        "RMI": {
+          "K_star": 12,
+          "score": 0.1853
+        },
+        "NRMI": {
+          "K_star": 9,
+          "score": 0.0817
+        },
+        "NMI": {
+          "K_star": 12,
+          "score": 0.1036
+        },
+        "AMI": {
+          "K_star": 9,
+          "score": 0.0943
+        },
+        "ARI": {
+          "K_star": 7,
+          "score": 0.0713
+        }
+      },
+      "Red Subsample (Quality, N=152)": {
+        "I_0": {
+          "K_star": 12,
+          "score": 0.627
+        },
+        "RMI": {
+          "K_star": 4,
+          "score": 0.1263
+        },
+        "NRMI": {
+          "K_star": 4,
+          "score": 0.0832
+        },
+        "NMI": {
+          "K_star": 11,
+          "score": 0.1829
+        },
+        "AMI": {
+          "K_star": 5,
+          "score": 0.1203
+        },
+        "ARI": {
+          "K_star": 4,
+          "score": 0.088
+        }
+      }
+    }
+  },
+  "exp3_rmi_vs_ami_theory": {
+    "elapsed_sec": 63.5532010999741,
+    "penalty_sample_N100_K10": {
+      "N": 100,
+      "K": 10,
+      "E_I0_bits": 1.2642,
+      "DE_penalty_bits": 1.369,
+      "Bekessy_penalty_bits": 1.4737,
+      "ratio_DE_over_EI0": 1.0829
+    },
+    "baseline_N100_K25": {
+      "I_0": 1.2471,
+      "RMI": -0.1012,
+      "AMI": -0.00064,
+      "ARI": -7e-05,
+      "NRMI": -0.1029
+    },
+    "max_abs_err_per_n_2xS_N40": {
+      "DE": 0.0059,
+      "Bekessy": 4.2716
+    }
+  }
+}

@@ -14,25 +14,37 @@ Vinh-2010/
 ├── exp1_random_baselines.py      # Reproduces Section 4 / 4.1 (Examples 1 & 2; Figs. 1 & 2)
 ├── exp2_theorem7_bounds.py       # Reproduces Section 4.2 numerical example & N/K scaling sweep (Theorem 7)
 ├── exp3_synthetic_microarray.py  # Reproduces Section 4.3 Consensus Index on synthetic benchmarks (Fig. 3a–d)
-├── run_all.py                    # End-to-end verification & runner producing results/summary.json
+├── exp4_real_microarray.py       # Reproduces Section 4.3 real Golub ALL/AML Leukemia (Fig. 3e, N=72, external validation)
+├── run_all.py                    # End-to-end verification & runner producing results/summary.json (`--only-exp4` supported)
+├── gene-expression/              # Pre-existing Golub ALL/AML dataset (preserved untouched)
 ├── README.md
 └── results/
     ├── exp1_random_baselines.csv
     ├── exp2_theorem7_bounds.csv
     ├── exp3_synthetic_microarray_ci.csv
+    ├── exp4_real_microarray_bounds.csv
+    ├── exp4_real_microarray_ci.csv
+    ├── exp4_real_microarray_external.csv
     ├── fig1_unadjusted_baselines.png
     ├── fig2_adjusted_baselines.png
     ├── fig_theorem7_bounds.png
     ├── fig3_synthetic_microarray_ci.png
+    ├── fig4_real_microarray_leukemia.png
     └── summary.json
 ```
 
 ## How to Run
 
-Run the full suite (verification + all 3 experiments, ~3.5 minutes total):
+Run the full suite (verification + all 4 experiments):
 
 ```bash
 python run_all.py
+```
+
+Or run only the real microarray experiment and update `results/summary.json`:
+
+```bash
+python run_all.py --only-exp4
 ```
 
 Or run individual modules:
@@ -42,6 +54,7 @@ python metrics.py                      # Exact verification against scikit-learn
 python exp1_random_baselines.py        # Figs. 1 & 2
 python exp2_theorem7_bounds.py         # Theorem 7 bounds & N/K scaling
 python exp3_synthetic_microarray.py    # Fig. 3(a-d) synthetic microarray CI
+python exp4_real_microarray.py         # Fig. 3(e) real Leukemia ALL/AML CI & external validation
 ```
 
 ## Implementation Notes & Alignment with Paper
@@ -86,3 +99,31 @@ Matches all five numerical values reported in Section 4.2 (`0.4618`, `0.5584`, `
 | `Simulated6` | $(60, 600)$ | `6` | **`6`** (`0.9084`) | **`6`** (`0.8736`) | `6` (`0.9213`) | `6` (`0.1177`) |
 
 In low-$N/K$ datasets (`Simulated4`, `Simulated6`), unadjusted $\mathrm{NMI}_{\max}$ remains substantially inflated at large $K$ (e.g., `0.798` vs. `0.302` for $\mathrm{AMI}_{\max}$ at $K=20$ on `Simulated4`), whereas in large-$N/K$ `Gaussian5` ($N=500$), $\mathrm{NMI}_{\max}$ and $\mathrm{AMI}_{\max}$ closely overlap.
+
+
+### 4. Real Microarray Experiment: Golub ALL/AML Leukemia (`exp4`, Section 4.3 & Fig. 3e)
+
+Using `gene-expression/` (`data_set_ALL_AML_train.csv`, `data_set_ALL_AML_independent.csv`, and `actual.csv`), applying Monti et al. (2003) / Golub et al. (1999) filtering (`clip [100, 16000]`, `max/min > 5`, `max - min > 500`, top 999 genes by std, `log2` + gene-wise z-score):
+- `Leukemia_38`: `7,129 -> 3,051 -> 999` genes (`27 ALL / 11 AML`).
+- `Leukemia_72`: `7,129 -> 3,571 -> 999` genes (`47 ALL / 25 AML`).
+
+#### Theorem 7 Upper Bounds on Leukemia ($N=38$, balanced $R=C=K$)
+
+| $K$ | Exact $\mathbf{E}\{I\}$ | Tight Bound | Simple Bound | $\ln K$ (Max MI) |
+| :---: | :---: | :---: | :---: | :---: |
+| `2` | `0.0137` | `0.0267` | **`0.0267`** (paper `~0.03`) | `0.6931` |
+| `3` | `0.0571` | `0.1026` | `0.1027` | `1.0986` |
+| `5` | `0.2662` | `0.3588` | `0.3594` | `1.6094` |
+| `10` | `1.1041` | `1.1528` | **`1.1598`** (paper `~1.16`) | `2.3026` |
+
+#### Consensus Index & External Validation (`B=100`, 80% random genes, K-means `init='random', n_init=5`, $K=2..20$)
+
+| Task / Dataset | $K^*_{\mathrm{AMI}_{\max}}$ (Peak) | $K^*_{\mathrm{ARI}}$ (Peak) | $K^*_{\mathrm{NMI}_{\max}}$ (Peak) | $K^*_{\mathrm{RI}}$ (Peak) | $K^*_{\mathrm{VI}}$ (Min) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **CI: `Leukemia_38`** (Fig. 3e, $K_{\text{true}}=3$) | **`3`** (`0.6159`) | **`3`** (`0.5771`) | `20` (`0.8418`) | `20` (`0.9502`) | `20` (`0.2639`) |
+| **CI: `Leukemia_72`** (Train + Indep.) | **`3`** (`0.7958`) | **`3`** (`0.8066`) | `3` (`0.8014`) | `20` (`0.9196`) | `3` (`0.3041`) |
+| **CI Sensitivity: `Leukemia_38`** (`raw_top999_no_z`, $B=50, K=2..10$) | **`3`** (`0.5929`) | **`3`** (`0.5994`) | `10` (`0.6539`) | `10` (`0.8405`) | `10` (`0.4927`) |
+| **External vs. `actual.csv`: `Leukemia_38`** ($K_{\text{bin}}=2$) | **`2`** (`0.5033`) | **`2`** (`0.5262`) | `2` (`0.5138`) | `2` (`0.7639`) | `2` (`0.5958`) |
+| **External vs. `actual.csv`: `Leukemia_72`** ($K_{\text{bin}}=2$) | `3` (`0.3885`) | `3` (`0.4073`) | `3` (`0.3968`) | `3` (`0.6965`) | `3` (`0.6703`) |
+
+On the low-$N/K$ `Leukemia_38` cohort (matching Vinh Fig. 3e), chance inflation drives unadjusted `MI`, `NMI_max`, `RI`, and `VI` all the way to $K^* = 20$, while adjusted `AMI_max` and `ARI` cleanly recover the 3 biological subtypes (`ALL-B`, `ALL-T`, `AML`) — and this $K^*=3$ peak persists without log2/z-score scaling.

@@ -1,0 +1,5 @@
+experiment,metric,E_k_selected,std_k_selected,MAE_k_true,frac_over_45,rate_Leiden,rate_Louvain,rate_Map_Eq,rate_LPA,rate_Deg_LPA
+4A_22configs,RI,39.23,8.078972581943697,10.91,0.22,0.81,0.18,0.01,0.0,0.0
+4A_22configs,AMI_1,33.67,8.168744324459166,7.49,0.08,0.84,0.13,0.03,0.0,0.0
+4A_22configs,AMI_2,29.49,9.627921306640841,8.41,0.06,0.81,0.18,0.01,0.0,0.0
+4A_22configs,PMI_2,22.96,12.462404067896177,13.16,0.07,0.9,0.1,0.0,0.0,0.0

@@ -190,5 +190,184 @@
         }
       }
     }
+  },
+  "exp4_real_microarray": {
+    "elapsed_sec": 159.95,
+    "filter_counts_to_999": {
+      "Leukemia_38": 3051,
+      "Leukemia_72": 3571
+    },
+    "theorem7_bounds_N38": [
+      {
+        "K": 2,
+        "exact_EMI": 0.0137,
+        "tight_bound": 0.0267,
+        "simple_bound": 0.0267,
+        "max_MI_lnK": 0.6931
+      },
+      {
+        "K": 3,
+        "exact_EMI": 0.0571,
+        "tight_bound": 0.1026,
+        "simple_bound": 0.1027,
+        "max_MI_lnK": 1.0986
+      },
+      {
+        "K": 5,
+        "exact_EMI": 0.2662,
+        "tight_bound": 0.3588,
+        "simple_bound": 0.3594,
+        "max_MI_lnK": 1.6094
+      },
+      {
+        "K": 10,
+        "exact_EMI": 1.1041,
+        "tight_bound": 1.1528,
+        "simple_bound": 1.1598,
+        "max_MI_lnK": 2.3026
+      }
+    ],
+    "ci_peaks": {
+      "Leukemia_38": {
+        "N": 38,
+        "P": 999,
+        "peaks": {
+          "MI": {
+            "K_star": 20,
+            "CI": 2.4211
+          },
+          "NMI_max": {
+            "K_star": 20,
+            "CI": 0.8418
+          },
+          "AMI_max": {
+            "K_star": 3,
+            "CI": 0.6159
+          },
+          "ARI": {
+            "K_star": 3,
+            "CI": 0.5771
+          },
+          "RI": {
+            "K_star": 20,
+            "CI": 0.9502
+          },
+          "VI": {
+            "K_star": 20,
+            "CI": 0.2639
+          }
+        }
+      },
+      "Leukemia_72": {
+        "N": 72,
+        "P": 999,
+        "peaks": {
+          "MI": {
+            "K_star": 20,
+            "CI": 1.9717
+          },
+          "NMI_max": {
+            "K_star": 3,
+            "CI": 0.8014
+          },
+          "AMI_max": {
+            "K_star": 3,
+            "CI": 0.7958
+          },
+          "ARI": {
+            "K_star": 3,
+            "CI": 0.8066
+          },
+          "RI": {
+            "K_star": 20,
+            "CI": 0.9196
+          },
+          "VI": {
+            "K_star": 3,
+            "CI": 0.3041
+          }
+        }
+      }
+    },
+    "external_vs_actual_csv_peaks": {
+      "Leukemia_38": {
+        "MI": {
+          "K_star": 20,
+          "score": 0.5822
+        },
+        "NMI_max": {
+          "K_star": 2,
+          "score": 0.5138
+        },
+        "AMI_max": {
+          "K_star": 2,
+          "score": 0.5033
+        },
+        "ARI": {
+          "K_star": 2,
+          "score": 0.5262
+        },
+        "RI": {
+          "K_star": 2,
+          "score": 0.7639
+        },
+        "VI": {
+          "K_star": 2,
+          "score": 0.5958
+        }
+      },
+      "Leukemia_72": {
+        "MI": {
+          "K_star": 20,
+          "score": 0.5625
+        },
+        "NMI_max": {
+          "K_star": 3,
+          "score": 0.3968
+        },
+        "AMI_max": {
+          "K_star": 3,
+          "score": 0.3885
+        },
+        "ARI": {
+          "K_star": 3,
+          "score": 0.4073
+        },
+        "RI": {
+          "K_star": 3,
+          "score": 0.6965
+        },
+        "VI": {
+          "K_star": 3,
+          "score": 0.6703
+        }
+      }
+    },
+    "sensitivity_Leukemia_38_raw_no_z": {
+      "MI": {
+        "K_star": 10,
+        "CI": 1.3603
+      },
+      "NMI_max": {
+        "K_star": 10,
+        "CI": 0.6539
+      },
+      "AMI_max": {
+        "K_star": 3,
+        "CI": 0.5929
+      },
+      "ARI": {
+        "K_star": 3,
+        "CI": 0.5994
+      },
+      "RI": {
+        "K_star": 10,
+        "CI": 0.8405
+      },
+      "VI": {
+        "K_star": 10,
+        "CI": 0.4927
+      }
+    }
   }
 }
