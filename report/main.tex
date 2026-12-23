@@ -5,7 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[margin=23mm,top=23mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=25pt]{geometry}
 \usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
-\usepackage{graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr,placeins}
 \usepackage[round,authoryear]{natbib}
 
 \definecolor{ink}{HTML}{182F42}
@@ -20,9 +20,9 @@
 \titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{16}{19}\selectfont}{\thesection}{.65em}{}
 \titleformat{\subsection}{\sffamily\bfseries\large\color{sea}}{\thesubsection}{.65em}{}
 \titleformat{\subsubsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsubsection}{.6em}{}
-\titlespacing*{\section}{0pt}{0pt}{8pt}
-\titlespacing*{\subsection}{0pt}{8pt}{3pt}
-\titlespacing*{\subsubsection}{0pt}{5pt}{1.5pt}
+\titlespacing*{\section}{0pt}{14pt plus 4pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{5pt plus 1.5pt minus 1pt}{1.5pt}
 
 \captionsetup{labelfont={sf,bf,color=sea},font=small,labelsep=period,skip=4pt,
   justification=raggedright,singlelinecheck=false}
@@ -47,8 +47,8 @@
 \renewcommand{\arraystretch}{1.12}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3.5pt plus 1pt minus .6pt}
-\setlength{\intextsep}{6.5pt}
-\setlength{\bibsep}{3.5pt}
+\setlength{\intextsep}{6pt}
+\setlength{\bibsep}{2.0pt}
 \setlength{\emergencystretch}{1.3em}
 
 \pagestyle{fancy}\fancyhf{}
@@ -82,29 +82,23 @@
 % \end{abstract}
 
 \input{section1}
-\clearpage
 \input{section2}
-\clearpage
 \input{section3}
-\clearpage
+\FloatBarrier
 \input{section4}
-% \clearpage
 % \input{section5} % Placeholder for Discussion and Conclusion
 
-\clearpage
 \begingroup
 \small
 \bibliographystyle{apalike}
 \bibliography{references}
 \endgroup
 
-\clearpage
 \appendix
 \titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{16}{19}\selectfont}{Appendix~\thesection}{.75em}{}
 \titleformat{\subsubsection}{\sffamily\bfseries\color{ink}}{\thesubsubsection}{.7em}{}
 \titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
 \input{appendix-a}
-\clearpage
 \input{appendix-b}
 
 \end{document}
