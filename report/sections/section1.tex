@@ -1,0 +1,70 @@
+% Modular Introduction chapter (Section 1).
+% Uses plain section references (Section~2.1, Sections~2.1--2.4, etc.)
+% so standalone compilation has zero undefined references while remaining
+% consistent when integrated with Sections 2--4.
+
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Motivation and Problem Background}
+\label{sec:intro-bg}
+
+Clustering is a foundational unsupervised learning task that partitions a collection of $N$ objects into non-overlapping groups without predefined labels. Because different algorithms, initializations, feature representations, or target cluster counts can produce distinct yet seemingly plausible partitions of the same dataset, quantitative \emph{clustering comparison measures} are essential for evaluating and comparing competing solutions.
+
+Beyond passive reporting, comparison measures play an active role across four recurring tasks in data analysis and machine learning:
+\begin{enumerate}
+  \item \emph{External validation.} Assessing how closely a discovered clustering recovers an external ground-truth classification or community structure (e.g., disease subtypes in genomics or departmental memberships in social networks).
+  \item \emph{Ensemble (consensus) clustering.} Unifying multiple candidate partitions into a single representative solution by selecting a consensus partition that shares the greatest aggregate agreement with the ensemble \citep{strehl2002,monti2003}.
+  \item \emph{Model selection via stability.} Choosing the number of clusters $K$ by evaluating average pairwise agreement across perturbed runs of a clustering algorithm; when $K$ matches the true underlying structure, perturbed solutions tend to be more stable \citep{bendavid2006,vinh2009}.
+  \item \emph{Temporal stability in longitudinal data.} Comparing annual partitions of the same panel of entities over consecutive years to determine whether structural groupings persist, shift, or reorganize over time---the empirical application investigated in Section~4.
+\end{enumerate}
+Whenever a measure is used to rank solutions across \emph{different} cluster counts, sample sizes, or imbalance regimes, any hidden bias in the measure's scale or random baseline can distort model selection and invalidate substantive conclusions.
+
+This need is amplified by the inductive biases and sensitivities of standard clustering algorithms themselves. In the reproductions and empirical study that follow, two classical variance-minimizing methods play a central role: partitional $K$-means \citep{macqueen1967,lloyd1982} and agglomerative Ward's hierarchical clustering \citep{ward1963}. $K$-means iteratively assigns each object to its nearest cluster center to minimize within-cluster squared Euclidean error, but requires specifying $K$ in advance, depends on random initialization (risking local optima), is sensitive to feature scaling, and tends to produce relatively balanced, spherical clusters even when true classes are skewed \citep{wu2009}. Ward's method avoids initialization randomness by greedily merging the pair of clusters that minimizes the resulting increase in within-cluster sum of squares, producing a nested hierarchy across all values of $K$; however, its greedy merges are irreversible, and it likewise relies on Euclidean variance and remains sensitive to feature scaling and compact-cluster assumptions. Because clustering outputs vary systematically with algorithm choice, initialization, scaling, and $K$, principled comparison measures are indispensable for separating genuine structural agreement from artifacts of the clustering procedure or random chance.
+
+\subsection{Landscape of Clustering Comparison Measures}
+\label{sec:intro-landscape}
+
+Existing external comparison measures are classically grouped into three broad families, all computed from the $R\times C$ contingency table recording pairwise overlaps between two partitions \citep[Sec.~2]{vinh2010}:
+\begin{itemize}
+  \item \emph{Pair-counting measures.} These indices classify all $\binom{N}{2}$ pairs of objects according to whether the two partitions agree or disagree on co-membership. The canonical example is the Rand index \citep[RI;][]{rand1971} and its chance-corrected counterpart, the adjusted Rand index \citep[ARI;][]{hubert1985}. Although \citet{albatineh2006} and \citet{warrens2008} show that many of the two dozen pair-counting indices collapse to equivalent forms after chance correction, ARI remains the standard representative of this class \citep{steinley2004}. However, its induced distance $1-\mathrm{ARI}$ fails the triangle inequality, and its quadratic pair weighting creates distinct preferences across cluster-size distributions.
+  \item \emph{Set-matching measures.} Indices such as classification error seek a one-to-one matching between clusters of the two partitions. As noted by \citet{dom2002}, \citet{steinley2004}, and \citet{meila2007}, set matching suffers from two structural flaws: when $R\neq C$, unmatched clusters are excluded from the evaluation altogether; and even when $R=C$, the unmatched portions of matched cluster pairs are ignored. For this reason, the theoretical literature largely sets them aside in favor of pair-counting and information-theoretic approaches.
+  \item \emph{Information-theoretic measures.} Grounded in Shannon entropy and mutual information \citep{cover2006}, this family evaluates how much knowing one partition reduces uncertainty about the other. It captures nonlinear relationships, naturally handles differing cluster counts ($R\neq C$), and avoids the discarding flaws of set matching. Early landmark contributions popularized normalized mutual information \citep[NMI;][]{strehl2002} and the variation of information \citep[VI;][]{meila2005,meila2007}, establishing the lattice and metric structure of VI.
+\end{itemize}
+
+Despite these strengths, the properties of information-theoretic measures are governed by three often competing desiderata:
+\begin{enumerate}
+  \item \emph{Normalization} to a fixed interval such as $[0,1]$, enabling cross-dataset comparability and improving sensitivity to differences in cluster-size distributions \citep{strehl2002,wu2009};
+  \item \emph{Metricity} (positive definiteness, symmetry, and the triangle inequality), matching geometric intuition for distance and enabling metric-space theory and algorithms \citep{meila2007}; and
+  \item \emph{A constant zero baseline} under independent random partitions, preventing chance agreement from inflating scores as the number of clusters grows relative to $N$.
+\end{enumerate}
+Prior to \citet{vinh2010}, apart from VI, the theoretical status of mutual information and its numerous normalized variants across these three criteria remained fragmented. Formal definitions, upper-bound hierarchies, and exact derivations are deferred to Section~2.1 so that the present chapter maintains a conceptual overview.
+
+\subsection{Theoretical Lineage: From Vinh et al.\ (2010) to Two Research Trajectories}
+\label{sec:intro-roadmap}
+
+\citet{vinh2010} established a unified foundation for information-theoretic clustering comparison, resolving basic questions about normalization, the metric property of the normalized information distance (NID), and the necessity of chance correction via the adjusted mutual information (AMI). Yet their framework left open three fundamental theoretical problems: (i)~how to choose between AMI and ARI across different cluster-size distributions, and why zero-mean adjustment alone fails to eliminate ranking biases; (ii)~how to achieve strict selection-bias neutrality \emph{simultaneously} with monotonicity and computational tractability; and (iii)~whether the statistical permutation null model itself captures the true information-theoretic cost of comparing two partitions.
+
+Subsequent literature addresses these gaps along two distinct yet deeply connected theoretical trajectories (Figure~\ref{fig:theory-roadmap}):
+\begin{itemize}
+  \item \textbf{Line~1: Statistical permutation and chance correction.} Starting from the hypergeometric permutation null model of \citet{vinh2010} (Section~2.1), \citet{romano2016} unify AMI and ARI through Tsallis $q$-entropy, characterize their cluster-distribution preferences, and introduce variance standardization ($\mathrm{SMI}_q$) to mitigate selection bias (Section~2.2). Building directly on that unification and subsequent axiomatic analysis \citep{gosgens2021}, \citet{klede2023} formalize Type~I and Type~II biases, propose exact $p$-value adjustment ($\mathrm{PMI}_q$), establish $q\ge 2$ as the monotonicity threshold, and accelerate the $q=2$ variance calculation to $O(RC)$ (Section~2.3).
+  \item \textbf{Line~2: Classical information-theoretic coding.} Stepping outside null-hypothesis testing, \citet{newman2020} derive the \emph{reduced mutual information} (RMI) from a Shannon transmission game that explicitly charges for sending the contingency table, fixing degenerate failures of standard MI and reinterpreting AMI itself as a non-uniform hypergeometric table-coding penalty (Section~2.4).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_roadmap.pdf}
+  \caption{Conceptual roadmap of the clustering comparison literature examined in this report (Sections~2.1--2.4). Starting from the baseline framework of \citet{vinh2010}, Line~1 refines chance adjustment under the permutation null model, while Line~2 reframes clustering comparison via classical transmission coding. The dashed arrow marks the analytical bridge established by \citet{newman2020}, expressing AMI's expectation as the average code length of a hypergeometric table prior~$Q_T$.}
+  \label{fig:theory-roadmap}
+\end{figure}
+
+\subsection{Scope and Organization of the Report}
+\label{sec:intro-org}
+
+Guided by the roadmap in Figure~\ref{fig:theory-roadmap}, the next three chapters move systematically from formal theory, to controlled empirical verification, to an original longitudinal application:
+\begin{itemize}
+  \item \textbf{Section~2 (Foundations and Extensions of Clustering Comparison).} Establishes a unified contingency-table notation and develops the formal formulations, proofs, analytical illustrations, and algorithmic complexities of \citet{vinh2010} (Section~2.1), \citet{romano2016} (Section~2.2), \citet{klede2023} (Section~2.3), and \citet{newman2020} (Section~2.4), culminating in a comparative axiomatic synthesis (Section~2.5).
+  \item \textbf{Section~3 (Experimental Reproductions and Empirical Verification).} Reports end-to-end Python reproductions of the core synthetic and real-world benchmarks across all four papers---including random baselines, Theorem~7 bounds, and Golub ALL/AML Leukemia consensus clustering (\citealp{vinh2010}); Tsallis preference crossovers and selection bias (\citealp{romano2016}); exact Type~I/II verification, monotonicity tests, $O(RC)$ runtime scaling, and \texttt{email-Eu-core} community selection (\citealp{klede2023}); and Zachary Karate Club and UCI Wine evaluations (\citealp{newman2020}).
+  \item \textbf{Section~4 (Working Hours and the Stability of Annual Clusterings).} Applies chance-corrected comparison measures to cross-country ILOSTAT working-hours panels over 2012--2019 and 2017--2025, examining how random baselines alter optimal-$K$ rankings, analyzing annual clustering stability and membership transitions, and testing robustness to sample composition, data vintage, fixed cluster centers, observation windows, and clustering algorithms.
+\end{itemize}
+Finally, Section~5 draws together practical guidelines, limitations, and overall conclusions from the theoretical, reproduced, and empirical analyses.

@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\caption{Sample construction and mean AMI at $K=4$ with annual refitting. Counts show early / later economies. The last column gives later minus early AMI, calculated before rounding.}
+\label{tab:ext-samples}
+\small
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Economies used for} & \multicolumn{2}{c}{Mean AMI} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Sample & Fitting & Scoring & 2012--2019 & 2017--2025 & Difference\\
+\midrule
+Original members & 53 / 58 & 53 / 58 & 0.7303 & 0.6462 & $-0.0841$\\
+Expanded fit, original members scored & 57 / 60 & 53 / 58 & 0.7293 & 0.6330 & $-0.0963$\\
+All members after expansion & 57 / 60 & 57 / 60 & 0.7403 & 0.6295 & $-0.1108$\\
+Original members, updated release & 53 / 58 & 53 / 58 & 0.7279 & 0.6462 & $-0.0817$\\
+\midrule
+Common members, original sources & 46 / 46 & 46 / 46 & 0.6602 & 0.6335 & $-0.0266$\\
+Common members, harmonized series & 46 / 46 & 46 / 46 & 0.6668 & 0.6335 & $-0.0333$\\
+Complete ILOSTAT series & 44 / 44 & 44 / 44 & 0.6655 & 0.6257 & $-0.0398$\\
+Complete series without flagged breaks & 35 / 35 & 35 / 35 & 0.7422 & 0.7571 & $+0.0148$\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Each score averages all year pairs within a window, then all 21 seeds. Belarus is excluded throughout. The lower panel keeps the same economies in both windows within each row.
+\end{minipage}
+\end{table}

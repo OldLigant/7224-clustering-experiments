@@ -1,0 +1,77 @@
+% Include after \appendix in the host report.
+\section{Supplementary Data Construction and Validation}
+\label{app:ext-data}
+\setcounter{table}{0}
+\renewcommand{\thetable}{\thesection\arabic{table}}
+\providecommand{\theHtable}{}
+\renewcommand{\theHtable}{appendix.\thesection.\arabic{table}}
+
+\subsection{Occupational Classification}
+
+Table~\ref{tab:ext-occupations} lists the nine ISCO-08 major groups used to construct the occupational indicators in Section~\ref{sec:ext-design}. We excluded armed forces occupations and occupations not elsewhere classified.
+
+\begin{table}[htbp]
+\centering
+\caption{ISCO-08 major groups used in the working-hours analysis.}
+\label{tab:ext-occupations}
+\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}p{.13\linewidth}X@{}}
+\toprule
+Group & Occupation\\
+\midrule
+1 & Managers\\
+2 & Professionals\\
+3 & Technicians and associate professionals\\
+4 & Clerical support workers\\
+5 & Service and sales workers\\
+6 & Skilled agricultural, forestry and fishery workers\\
+7 & Craft and related trades workers\\
+8 & Plant and machine operators, and assemblers\\
+9 & Elementary occupations\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Estimation Procedures and Validation}
+
+The four economies in Table~\ref{tab:ext-data} had different gaps in their working-hours series. Where comparable observations were available, we withheld known values and estimated them using the same procedure we applied to the missing data. The mean absolute error (MAE) is the average absolute difference between estimated and observed weekly hours.
+
+\subsubsection{Chinese Mainland}
+
+We supplemented ILOSTAT with urban employment statistics for the Chinese Mainland \citep{china,yearbooks}. The local classification combined professionals and technicians, so we assigned the same weekly hours to groups 2 and 3. We likewise used the combined production category for groups 7 and 8.
+
+\textbf{Missing years.} For groups 1, 2, 4, 5, 6 and 8, we interpolated between the observed means in 2014 and 2017. We added one third of the change to the 2014 value for 2015 and two thirds for 2016.
+
+To test this choice, we temporarily removed the 2015 and 2016 observations for the same six groups in the 53 economies with complete series. This gave us $53\times6\times2=636$ known values against which to compare three estimates. Linear interpolation gave an MAE of 0.50 hours per week. Using the 2014 value for both missing years gave an MAE of 0.66 hours, and using the 2017 value for both gave 0.62 hours.
+
+\textbf{Missing occupation.} Group 9 was unavailable in all eight years, so we could not interpolate it. We used ridge regression with a penalty parameter of 1 and eight standardized predictors, namely the means for women and men and the six occupational means listed above.
+
+An economy could enter the regression even if it lacked data for some years. We included every economy-year with all eight predictors and an observed group 9 mean in 2012--2019, excluding the Chinese Mainland and Hong Kong. The 53 economies with eight years of data contributed 424 observations. Another 87 economies with incomplete series contributed 225, giving 649 observations from 140 economies.
+
+We withheld one economy at a time, fitted the model on the other 139 and predicted group 9 for every available year of the withheld economy. Across the 649 predictions, the MAE was 2.28 hours per week. We then refitted the model on all 649 observations to estimate group 9 for the Chinese Mainland.
+
+\ExtPage
+\subsubsection{Hong Kong}
+
+From 2017 onward, the local occupational tables reported median weekly hours. Our clustering indicators require means. In 2011--2016, both measures were available, so we calculated the average difference between the median and the mean separately for women and men in each occupation \citep{hongkong}.
+
+We subtracted each historical difference from the corresponding median for 2017--2025. Within each occupation, we combined the resulting estimates for women and men, weighting them by their respective employment counts. For the two overall indicators, we applied the same adjustment to each sex's overall median.
+
+\textbf{Validation.} We estimated the differences using only 2011--2013 and applied them to the medians for 2014--2016. We then compared the estimates with observed means for ten indicators per year, covering the two overall indicators and eight occupational groups. Across these 30 observations, adjusting the medians reduced the MAE from 1.41 to 0.76 hours per week.
+
+Group 6 was unavailable as a separate category in the median tables. We used its 2011--2016 mean of 46.17 hours for each year from 2017 onward. This fixed value captures no annual variation and was excluded from the comparison above.
+
+\subsubsection{Japan}
+
+For 2021--2025, we supplemented ILOSTAT with Japan's Labour Force Survey \citep{japan}. Where several local categories corresponded to one occupational group, we weighted their weekly hours by employment. For example, we combined sales, service and security workers to estimate group 5. Throughout both windows, we used the group 3 value for group 2 and the group 8 value for group 7 because separate figures were unavailable.
+
+In 2018--2020, both sources reported weekly hours. We calculated the average difference between ILOSTAT and the mapped survey figures for each group. The differences were largest for groups 3 and 5. For 2021--2025, we added 0.90 hours to the survey estimates for group 3 and subtracted 2.02 hours from those for group 5. We applied the group 3 adjustment before copying its value to group 2.
+
+\textbf{Validation.} We re-estimated the two adjustments using 2018 and 2019 alone. We applied them to the 2020 survey figures and compared the results with ILOSTAT for that year. The absolute errors were 0.30 hours for group 3 and 0.12 hours for group 5. This check covers one year of overlap.
+
+\subsubsection{Singapore}
+
+The Singapore series measures usual weekly hours worked by employed residents. We compared ILOSTAT with the Ministry of Manpower's published figures and found exact agreement for all 38 observations available in both sources. We used the local data to supplement the ILOSTAT series for 2012--2019.
+
+Group 6 was missing in 2013 and 2014. Weekly hours fell from 50.9 in 2012 to 43.4 in 2015. Linear interpolation between these observations gave 48.4 hours for 2013 and 45.9 hours for 2014.
+
+\textbf{Sensitivity check.} We repeated the four-cluster analysis twice, first assigning 50.9 hours to both missing years and then assigning 43.4 hours to both. Across the 28 pairs of years in 2012--2019, mean adjusted mutual information remained 0.766 under all three methods.

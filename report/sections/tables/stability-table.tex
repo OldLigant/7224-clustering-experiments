@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\caption{Agreement and membership changes at $K=4$. Scores are means over all year pairs. Switches count economy-level changes between consecutive years.}
+\label{tab:ext-stability}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Cluster centers & Window & NMI & AMI & ARI & Switches & Switch rate\\
+\midrule
+Refitted annually & 2012--2019 & 0.782 & 0.766 & 0.777 & 29/399 & 7.3\%\\
+                  & 2017--2025 & 0.650 & 0.626 & 0.624 & 88/480 & 18.3\%\\
+\midrule
+Fixed within window & 2012--2019 & 0.815 & 0.801 & 0.829 & 24/399 & 6.0\%\\
+                    & 2017--2025 & 0.811 & 0.797 & 0.769 & 24/480 & 5.0\%\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+With the normalization in Equation~\eqref{eq:ext-adjustment}, normalized information distance equals $1-\mathrm{NMI}$. Including Belarus raises the later mean AMI for the annual fits from 0.626 to 0.641.
+\end{minipage}
+\end{table}

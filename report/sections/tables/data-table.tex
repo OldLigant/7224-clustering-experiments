@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\caption{Data construction for the four supplementary economies.}
+\label{tab:ext-data}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.20\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Economy & Data Construction\\
+\midrule
+Chinese Mainland &
+Urban employment data mapped to ISCO-08 groups, with missing values estimated through linear interpolation and ridge regression.\\
+\addlinespace[5pt]
+Hong Kong &
+Sex- and occupation-specific mean--median adjustments with employment weighting. Historical mean for agricultural occupations.\\
+\addlinespace[5pt]
+Japan &
+Employment-weighted mapping of local occupations to ISCO-08 groups, with adjustments based on historical differences from ILOSTAT figures.\\
+\addlinespace[5pt]
+Singapore &
+Usual weekly hours of employed residents, with linear interpolation for missing agricultural working hours in 2013 and 2014.\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Sources include \citet{china}, \citet{yearbooks}, \citet{hongkong}, \citet{japan} and the \citeauthor{singapore} (n.d.).
+\end{minipage}
+\end{table}

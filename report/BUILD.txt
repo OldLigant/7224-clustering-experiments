@@ -1,0 +1,20 @@
+Main file: main.tex
+Compile with: latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+Alternatively, zip this report/ directory, upload to Overleaf, and select main.tex.
+
+Structure:
+  main.tex                 Integrated wrapper (Sections 1-4, References, Appendices A-B)
+  references.bib           Merged, deduplicated bibliography (50 entries)
+  sections/section1.tex    Section 1: Introduction
+  sections/section2.tex    Section 2: Foundations and Extensions of Clustering Comparison
+  sections/section3.tex    Section 3: Experimental Reproductions and Empirical Verification
+  sections/section4.tex    Section 4: Working Hours and the Stability of Annual Clusterings
+  sections/appendix-a.tex  Appendix A: Supplementary Data Construction and Validation
+  sections/appendix-b.tex  Appendix B: Cluster Counts Selected by NMI and AMI
+  sections/tables/*.tex    Table files included by Section 4
+  figures/*                All 19 figure assets referenced across Sections 1-4
+
+Finishing the report:
+  1. Uncomment and fill in the \begin{abstract}...\end{abstract} block in main.tex.
+  2. Add sections/section5.tex (Discussion and Conclusion) and uncomment \input{section5} in main.tex.
+  3. Add any new citations to references.bib and recompile with latexmk.

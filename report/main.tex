@@ -1,0 +1,110 @@
+% Integrated report wrapper: Sections 1--4 + References + Appendices A--B.
+% Leaves individual chapter folders (Intro_LaTeX, Theory_LaTeX,
+% Reproduction_LaTeX, Extension_LaTeX) untouched.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=23mm,top=23mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr}
+\usepackage[round,authoryear]{natbib}
+
+\definecolor{ink}{HTML}{182F42}
+\definecolor{sea}{HTML}{076A68}
+\definecolor{warm}{HTML}{B85D3B}
+\definecolor{softbg}{HTML}{F2F6F6}
+
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdftitle={Information Theoretic Measures for Clusterings Comparison},
+  pdfsubject={MATH7224, Integrated Report (Sections 1--4 and Appendices A--B)}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{16}{19}\selectfont}{\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{sea}}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{5pt}{1.5pt}
+
+\captionsetup{labelfont={sf,bf,color=sea},font=small,labelsep=period,skip=4pt,
+  justification=raggedright,singlelinecheck=false}
+
+% Theorem environments used in Section 2 (matching Theory_LaTeX/Theory.tex)
+\newtheoremstyle{theorystyle}{5pt}{5pt}{\itshape}{0pt}{\sffamily\bfseries\color{ink}}{.}{0.5em}{}
+\newtheoremstyle{defstyle}{5pt}{5pt}{\normalfont}{0pt}{\sffamily\bfseries\color{sea}}{.}{0.5em}{}
+\newtheoremstyle{remstyle}{4pt}{4pt}{\normalfont}{0pt}{\sffamily\bfseries\itshape\color{ink}}{.}{0.5em}{}
+
+\theoremstyle{theorystyle}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{defstyle}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remstyle}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand{\arraystretch}{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt plus 1pt minus .6pt}
+\setlength{\intextsep}{6.5pt}
+\setlength{\bibsep}{3.5pt}
+\setlength{\emergencystretch}{1.3em}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}MATH7224\quad Information Theory}
+\fancyhead[R]{\sffamily\small\color{ink}Clustering comparison}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+% Resolve modular chapter and table paths without modifying chapter sources
+\makeatletter
+\def\input@path{{sections/}{sections/tables/}}
+\makeatother
+\providecommand{\ExtPage}{}
+
+\begin{document}
+
+% Compact report header (replace or add Abstract when finalizing)
+\begingroup
+\sffamily
+{\color{sea}\small\bfseries MATH7224\quad Information Theory\quad---\quad Course Project Report (Draft: Sections 1--4)}\par\vspace{5pt}
+{\color{ink}\fontsize{20}{24}\selectfont\bfseries Information Theoretic Measures\\for Clusterings Comparison}\par\vspace{6pt}
+{\color{ink}\normalsize Jiayu Wen \quad and \quad Jiachang Zhang}\par
+\vspace{6pt}\hrule height 0.7pt\vspace{12pt}
+\endgroup
+
+% \begin{abstract}
+% Placeholder for the final report abstract.
+% \end{abstract}
+
+\input{section1}
+\clearpage
+\input{section2}
+\clearpage
+\input{section3}
+\clearpage
+\input{section4}
+% \clearpage
+% \input{section5} % Placeholder for Discussion and Conclusion
+
+\clearpage
+\begingroup
+\small
+\bibliographystyle{apalike}
+\bibliography{references}
+\endgroup
+
+\clearpage
+\appendix
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{16}{19}\selectfont}{Appendix~\thesection}{.75em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\color{ink}}{\thesubsubsection}{.7em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+\input{appendix-a}
+\clearpage
+\input{appendix-b}
+
+\end{document}

@@ -18,6 +18,12 @@ See the `README.md` inside each directory for details.
 | [`Klede-2023/`](Klede-2023/) | Klede, Altstidl, Zanca & Eskofier (2023), *NeurIPS 2023*: 27113–27128 | p-value adjustment for monotonous, unbiased, and fast clustering comparison (SMI_q / PMI_q, including real `email-Eu-core` community selection `exp4`) |
 | [`Newman-2020/`](Newman-2020/) | Newman, Cantwell & Young (2020), *Phys. Rev. E* 101(4): 042304 | Reduced mutual information (RMI), Zachary Karate Club, UCI Wine, and Diaconis–Efron / Békéssy approximations |
 
+## Integrated Report (`report/`)
+
+[`report/`](report/) contains the modular LaTeX draft integrating **Sections 1–4** (Introduction, Theoretical Foundations & Extensions, Experimental Reproductions, and the Working-Hours Empirical Extension), unified references, and Appendices A–B, along with the compiled PDF ([`report/main.pdf`](report/main.pdf)).
+
+See [`report/BUILD.txt`](report/BUILD.txt) for compilation instructions and placeholders for adding the Abstract and Section 5 (Discussion and Conclusion).
+
 ## Running
 
 Each experiment directory runs standalone, e.g.:

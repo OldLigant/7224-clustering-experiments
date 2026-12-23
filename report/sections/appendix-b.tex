@@ -1,0 +1,29 @@
+% Include after Appendix A, which sets the appendix table numbering style.
+\section{Cluster Counts Selected by NMI and AMI}
+\label{app:ext-rank-changes}
+\setcounter{table}{0}
+
+For each pair of years, we compared the two annual partitions at each of the nine values of $K$ from 2 to 10. Table~\ref{tab:ext-rank-changes} lists every case in which NMI and AMI reached their maxima at different cluster counts. Each measure had a unique maximum for every year pair.
+
+\begin{table}[htbp]
+\centering
+\caption{Year pairs for which chance correction changed the highest-scoring cluster count. The last two columns report cluster counts.}
+\label{tab:ext-rank-changes}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Time window & Years compared & $K$ maximizing NMI & $K$ maximizing AMI\\
+\midrule
+2012--2019 & 2012 and 2019 & 9 & 4\\
+           & 2014 and 2018 & 8 & 4\\
+           & 2017 and 2018 & 5 & 2\\
+\midrule
+2017--2025 & 2017 and 2022 & 6 & 3\\
+           & 2018 and 2024 & 10 & 3\\
+           & 2018 and 2025 & 6 & 2\\
+           & 2019 and 2025 & 6 & 2\\
+           & 2020 and 2021 & 5 & 2\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For example, when we compared 2018 with 2024, the two ten-cluster partitions gave the highest NMI, while the two three-cluster partitions gave the highest AMI. Table~\ref{tab:ext-rank} shows the scores and the random baselines for these two choices.

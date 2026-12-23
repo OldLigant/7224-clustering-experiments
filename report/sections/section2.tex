@@ -1,0 +1,567 @@
+% Modular theoretical-analysis chapter (Section 2).
+% Covers Vinh et al. (2010), Romano et al. (2016), Klede et al. (2023),
+% and Newman et al. (2020).
+
+\section{Foundations and Extensions of Clustering Comparison}
+\label{sec:theory}
+
+This section develops the mathematical foundations of information-theoretic clustering comparison across four core frameworks. We begin with \citet{vinh2010}, who establish the normalization hierarchy, metricity of the normalized information distance (NID), and baseline chance correction via adjusted mutual information (AMI) (Section~\ref{sec:vinh}). We then analyze three subsequent extensions that address its open theoretical questions: Tsallis $q$-entropy unification and variance standardization by \citet{romano2016} (Section~\ref{sec:romano}), Type~I/II bias analysis and exact $p$-value adjustment by \citet{klede2023} (Section~\ref{sec:klede}), and contingency-table coding with reduced mutual information (RMI) by \citet{newman2020} (Section~\ref{sec:newman}). Section~\ref{sec:theory-synth} concludes with a comparative synthesis of all four frameworks.
+
+\paragraph{Unified notation.}
+Throughout this chapter, let $U=\{U_1,\dots,U_R\}$ and $V=\{V_1,\dots,V_C\}$ be two non-overlapping partitions of a common set of $N$ objects into non-empty clusters, with row sizes $a_i=|U_i|>0$, column sizes $b_j=|V_j|>0$, and contingency table $\mathcal{M}=[n_{ij}]_{i=1\dots R,\,j=1\dots C}$ where $n_{ij}=|U_i\cap V_j|$ and $\sum_{i}a_i=\sum_{j}b_j=\sum_{ij}n_{ij}=N$. Unless bits are explicitly noted, all logarithms $\ln$ are natural (nats), with the convention $0\ln 0=0$. When comparing candidate partitions against a fixed ground truth, we take $U$ as the reference and $V,V'$ as candidates. Under the \emph{permutation} (generalized hypergeometric) null model, two random partitions are drawn independently subject to fixed marginals $a=(a_1,\dots,a_R)$ and $b=(b_1,\dots,b_C)$, so each cell satisfies $n_{ij}\sim\mathrm{Hyp}(a_i,b_j,N)$ with probability
+\begin{equation}
+  P(n_{ij})
+  = \frac{a_i!\,b_j!\,(N-a_i)!\,(N-b_j)!}{N!\,n_{ij}!\,(a_i-n_{ij})!\,(b_j-n_{ij})!\,(N-a_i-b_j+n_{ij})!},
+  \quad \max\{0,a_i+b_j-N\} \le n_{ij} \le \min\{a_i,b_j\}.
+  \label{eq:hyp-pmf}
+\end{equation}
+To keep the exposition structured and comparable across papers, Sections~\ref{sec:vinh}--\ref{sec:newman} each follow the same four-part sequence: (i)~the problem identified, (ii)~theoretical formulation and derivations, (iii)~implications for clustering comparison, and (iv)~algorithmic and computational improvements. No empirical dataset experiments are reported here; all illustrations are exact analytical derivations or constructive contingency-table examples.
+
+% =====================================================================
+\subsection{Information-Theoretic Foundations, Metricity, and Chance Correction: Vinh et al.\ (2010)}
+\label{sec:vinh}
+
+\subsubsection{Problem Identified}
+Before \citet{vinh2010}, information-theoretic clustering comparison relied on scattered definitions of entropy-based distances and normalized mutual information \citep{strehl2002,meila2005,meila2007}, without a systematic classification of their properties or inter-relationships. In particular, the literature lacked unified answers to whether a comparison measure can simultaneously achieve three core axioms:
+\begin{enumerate}
+  \item \emph{Normalization.} Bounding a similarity or distance measure to a fixed interval such as $[0,1]$ enables meaningful comparison across datasets and cluster counts, and improves sensitivity to cluster-size differences \citep{strehl2002,wu2009}.
+  \item \emph{Metric property.} Satisfying positive definiteness, symmetry, and the triangle inequality aligns a distance measure with geometric intuition and supports theoretical analysis and algorithm design in the space of partitions \citep{meila2007}.
+  \item \emph{Constant baseline (chance correction).} For independent random partitions, the expected similarity should equal a constant—ideally zero—rather than drifting upward with the number of clusters $R,C$ when $N$ is modest relative to $R$ and $C$.
+\end{enumerate}
+
+\subsubsection{Theoretical Formulation and Derivations}
+Drawing on classical Shannon information theory \citep{cover2006}, define the marginal, joint, and conditional entropies of partitions $U$ and $V$ (in nats) and their mutual information (MI) from the contingency table $\mathcal{M}$ as
+\begin{align}
+  H(U) &= -\sum_{i=1}^R \frac{a_i}{N}\ln\frac{a_i}{N}, &
+  H(V) &= -\sum_{j=1}^C \frac{b_j}{N}\ln\frac{b_j}{N}, &
+  H(U,V) &= -\sum_{i=1}^R\sum_{j=1}^C \frac{n_{ij}}{N}\ln\frac{n_{ij}}{N}, \\
+  H(U\mid V) &= H(U,V) - H(V), &
+  H(V\mid U) &= H(U,V) - H(U), &
+  I(U,V) &= \sum_{i=1}^R\sum_{j=1}^C \frac{n_{ij}}{N}\ln\frac{N\,n_{ij}}{a_i b_j}.
+\end{align}
+Equivalently, $I(U,V)=H(U)-H(U\mid V)=H(V)-H(V\mid U)$ quantifies the average uncertainty reduction about one partition given knowledge of the other.
+
+\paragraph{Five-level upper-bound hierarchy.}
+Because $I(U,V)\ge 0$ and conditional entropies are non-negative, \citet[Eq.~1]{vinh2010} order five natural upper bounds on MI:
+\begin{equation}
+  I(U,V)
+  \le \min\{H(U),H(V)\}
+  \le \sqrt{H(U)H(V)}
+  \le \tfrac{1}{2}\bigl(H(U)+H(V)\bigr)
+  \le \max\{H(U),H(V)\}
+  \le H(U,V).
+  \label{eq:vinh-chain}
+\end{equation}
+Each bound $B\in\{\min,\mathrm{sqrt},\mathrm{sum},\max,\mathrm{joint}\}$ induces an unnormalized distance $D_B=B-I$, a normalized similarity $\mathrm{NMI}_B=I/B\in[0,1]$, and its unit-complement normalized distance $d_B=1-I/B\in[0,1]$. Notice that $D_{\mathrm{joint}}=H(U,V)-I(U,V)=H(U)+H(V)-2I(U,V)=2D_{\mathrm{sum}}$ is precisely the \emph{variation of information} (VI) of \citet{meila2005,meila2007}. Table~\ref{tab:vinh-taxonomy} catalogs the complete family alongside the metricity and chance-adjusted forms established below.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{Classification of information-theoretic comparison measures induced by the five upper bounds in~\eqref{eq:vinh-chain} \citep[adapted from Tables~2--3]{vinh2010}. ``Metric'' applies to the distance forms $D_B, d_B, \mathrm{Ad}_B$; $d_{\mathrm{joint}}$ (NVI) and $d_{\max}$ (NID) are the only simultaneously normalized and metric measures.}
+  \label{tab:vinh-taxonomy}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+    \toprule
+    Bound $B$ & $\mathrm{NMI}_B$ & $D_B$ (Metric?) & $d_B$ (Metric?) & Name & Adj.\ $\mathrm{AMI}_B$ & $\mathrm{Ad}_B$ (Metric?) \\
+    \midrule
+    $H(U,V)$                 & $I/H(U,V)$          & VI ($\checkmark$)         & $1-I/H(U,V)$ ($\checkmark$)       & NVI              & ---$^\ast$                   & ---$^\ast$ \\
+    $\max\{H(U),H(V)\}$      & $I/\max$            & $\max-I$ ($\checkmark$)   & $1-I/\max$ ($\checkmark$)         & NID              & $\mathrm{AMI}_{\max}$        & $\mathrm{Ad}_{\max}$ ($\times$) \\
+    $\frac{1}{2}[H(U)+H(V)]$ & $2I/(H(U)+H(V))$    & $\frac{1}{2}$VI ($\checkmark$) & $1-I/\mathrm{sum}$ ($\times$) & $d_{\mathrm{sum}}$ & $\mathrm{AMI}_{\mathrm{sum}}$ & $\mathrm{Ad}_{\mathrm{sum}}$ ($\times$) \\
+    $\sqrt{H(U)H(V)}$        & $I/\sqrt{H(U)H(V)}$ & $\mathrm{sqrt}-I$ ($\times$) & $1-I/\mathrm{sqrt}$ ($\times$) & $d_{\mathrm{sqrt}}$ & $\mathrm{AMI}_{\mathrm{sqrt}}$ & $\mathrm{Ad}_{\mathrm{sqrt}}$ ($\times$) \\
+    $\min\{H(U),H(V)\}$      & $I/\min$            & $\min-I$ ($\times$)       & $1-I/\min$ ($\times$)             & $d_{\min}$       & $\mathrm{AMI}_{\min}$        & $\mathrm{Ad}_{\min}$ ($\times$) \\
+    \bottomrule
+  \end{tabular*}
+  \vspace{2pt}
+  {\scriptsize $^\ast$No closed-form permutation adjustment is derived for NVI because $I(U,V)$ appears in both numerator and denominator ($H(U,V)=H(U)+H(V)-I(U,V)$).}
+\end{table}
+
+\begin{theorem}[Metricity of information-theoretic distances; \citealp{vinh2010}, Thms.~1--5]
+  \label{thm:vinh-metric}
+  Among the unnormalized and normalized distances induced by~\eqref{eq:vinh-chain}:
+  \begin{enumerate}
+    \item \textup{Unnormalized:} $D_{\mathrm{joint}}$ \textup{(VI)}, $D_{\mathrm{sum}}=\frac{1}{2}\mathrm{VI}$, and $D_{\max}$ are true metrics, whereas $D_{\min}$ and $D_{\mathrm{sqrt}}$ are not metrics.
+    \item \textup{Normalized:} The \emph{normalized variation of information} $d_{\mathrm{joint}}$ \textup{(NVI)} and the \emph{normalized information distance} $d_{\max}$ \textup{(NID)} are true metrics, whereas $d_{\min}$, $d_{\mathrm{sum}}$, and $d_{\mathrm{sqrt}}$ are not metrics.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+  All positive-metric proofs rest on the conditional-entropy triangle inequality
+  \[
+    H(X\mid Y) \le H(X,Z\mid Y) = H(X\mid Z,Y) + H(Z\mid Y) \le H(X\mid Z) + H(Z\mid Y),
+  \]
+  since conditioning never increases entropy. For $d_{\max}$ (NID, named after its Kolmogorov-complexity analogue in \citealp{li2004}; proof corrected from \citealp{kraskov2005}), assume w.l.o.g.\ $H(X)\ge H(Y)$ so that $\mathrm{NID}(X,Y)=H(X\mid Y)/H(X)$, and split on $H(Z)$:
+  \begin{itemize}
+    \item If $H(Z)\le H(Y)\le H(X)$, then $H(X\mid Y)/H(X) \le H(X\mid Z)/H(X) + H(Y\mid Z)/H(X) \le H(X\mid Z)/H(X) + H(Y\mid Z)/H(Y) = \mathrm{NID}(X,Z)+\mathrm{NID}(Z,Y)$.
+    \item If $H(Y)\le H(Z)\le H(X)$, replace $H(X)$ by $H(Z)$ in the second denominator to obtain $\mathrm{NID}(X,Z)+\mathrm{NID}(Z,Y)$.
+    \item If $H(Z)>H(X)$, let $r=\bigl(H(X\mid Z)+H(Z\mid Y)\bigr)/H(X)$. If $r\le 1$, adding $H(Z)-H(X)>0$ to both numerator and denominator increases $r$ to $\bigl(H(Z\mid X)+H(Z\mid Y)\bigr)/H(Z)=\mathrm{NID}(X,Z)+\mathrm{NID}(Z,Y)$; if $r>1$, the same shift keeps the fraction strictly above~$1\ge\mathrm{NID}(X,Y)$.
+  \end{itemize}
+  For $d_{\mathrm{joint}}$ (NVI), writing $H(X\mid Y)/H(X,Y)=H(X\mid Y)/(H(Y)+H(X\mid Y))$ and applying monotonicity of $t\mapsto t/(c+t)$ gives $H(X\mid Y)/H(X,Y)\le H(X\mid Z)/H(X,Z)+H(Z\mid Y)/H(Z,Y)$; swapping $X,Y$ and adding completes the triangle inequality. For all negative cases ($D_{\min},D_{\mathrm{sqrt}},d_{\min},d_{\mathrm{sum}},d_{\mathrm{sqrt}}$), take independent uniform binary partitions $X,Y$ and their joint refinement $Z=(X,Y)$: then $H(X)=H(Y)=\ln 2$, $H(Z)=2\ln 2$, $I(X,Y)=0$, and $I(X,Z)=I(Y,Z)=\ln 2$, violating the triangle inequality (e.g., $d_{\mathrm{sum}}(X,Y)=1 > d_{\mathrm{sum}}(X,Z)+d_{\mathrm{sum}}(Y,Z)=\frac{1}{3}+\frac{1}{3}$).
+\end{proof}
+
+\paragraph{Exact adjustment for chance.}
+Following the permutation model \citep{lancaster1969,hubert1985} defined in~\eqref{eq:hyp-pmf}, \citet{vinh2009,vinh2010} obtain the exact expected mutual information by linearity of expectation over the contingency table cells:
+\begin{equation}
+  \mathbb{E}\{I(U,V)\}
+  = \sum_{i=1}^R\sum_{j=1}^C
+    \sum_{n_{ij}=\max\{0,\,a_i+b_j-N\}}^{\min\{a_i,\,b_j\}}
+    \frac{n_{ij}}{N}\ln\!\left(\frac{N\,n_{ij}}{a_i b_j}\right)\,P(n_{ij}),
+  \label{eq:vinh-emi}
+\end{equation}
+where $P(n_{ij})$ is the hypergeometric PMF~\eqref{eq:hyp-pmf}. Applying the \citet{hubert1985} chance-correction schema $(\text{Index}-\mathbb{E}[\text{Index}])/(\max\text{Index}-\mathbb{E}[\text{Index}])$ to any fixed-marginal upper bound $B\in\{\max,\mathrm{sum},\mathrm{sqrt},\min\}$ yields the \emph{adjusted mutual information} family and its unit-complement adjusted distances:
+\begin{align}
+  \mathrm{AMI}_B(U,V)
+  &= \frac{\mathrm{NMI}_B(U,V) - \mathbb{E}\{\mathrm{NMI}_B(U,V)\}}{1 - \mathbb{E}\{\mathrm{NMI}_B(U,V)\}}
+   = \frac{I(U,V) - \mathbb{E}\{I(U,V)\}}{B(U,V) - \mathbb{E}\{I(U,V)\}}, \nonumber\\
+  \mathrm{Ad}_B(U,V)
+  &= 1 - \mathrm{AMI}_B(U,V).
+  \label{eq:vinh-ami}
+\end{align}
+Each $\mathrm{AMI}_B$ equals $1$ when $U$ and $V$ agree identically and $0$ in expectation under the permutation null (stochastic normalization); values can be slightly negative when agreement falls below chance.
+
+\begin{theorem}[Loss of metricity and bounds on $\mathbb{E}\{I\}$; \citealp{vinh2010}, Thms.~6--7 \& Cor.~1]
+  \label{thm:vinh-thm7}
+  Under the permutation null model~\eqref{eq:hyp-pmf}:
+  \begin{enumerate}
+    \item \textup{Non-metricity (Thm.~6).} None of the adjusted distances $\mathrm{Ad}_{\max}$, $\mathrm{Ad}_{\mathrm{sum}}$, $\mathrm{Ad}_{\mathrm{sqrt}}$, or $\mathrm{Ad}_{\min}$ is a metric; a triangle-inequality counterexample exists for every $N\ge 5$.
+    \item \textup{Upper bounds (Thm.~7).} The expected mutual information satisfies
+    \begin{equation}
+      \mathbb{E}\{I(U,V)\}
+      \le \sum_{i=1}^R\sum_{j=1}^C \frac{a_i b_j}{N^2}
+          \ln\!\left(\frac{N(a_i-1)(b_j-1)}{(N-1)a_i b_j} + \frac{N}{a_i b_j}\right)
+      \le \ln\!\left(\frac{N + RC - R - C}{N - 1}\right).
+      \label{eq:vinh-thm7}
+    \end{equation}
+    \item \textup{Asymptotic consistency (Cor.~1).} For fixed $R$ and $C$, $\lim_{N\to\infty}\mathbb{E}\{I(U,V)\}=0$; consequently, $\mathrm{AMI}_B\to\mathrm{NMI}_B$ and $\mathrm{Ad}_{\max}\to\mathrm{NID}$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+  For part~(1), the $N=5$ triple $U=(3,1,1,1,2)$, $V=(2,2,3,1,2)$, $X=(2,1,1,1,2)$ (extended to any $N=5+d$ by appending $d$ shared singleton clusters) violates the triangle inequality for all four $\mathrm{Ad}_B$. For part~(2), recall that $\mathbb{E}[n_{ij}]=a_i b_j/N$ and $\mathbb{E}[n_{ij}^2]=a_i(a_i-1)b_j(b_j-1)/(N(N-1))+a_i b_j/N$. Define the size-biased discrete distribution $Q(n_{ij})=\frac{N n_{ij}}{a_i b_j}P(n_{ij})$ (which sums to $1$ since $\mathbb{E}[n_{ij}]=a_i b_j/N$). Applying Jensen's inequality to the concave logarithm gives
+  \[
+    \sum_{n_{ij}}\frac{n_{ij}}{N}\ln\!\left(\frac{N n_{ij}}{a_i b_j}\right)P(n_{ij})
+    = \frac{a_i b_j}{N^2}\sum_{n_{ij}}Q(n_{ij})\ln\!\left(\frac{N n_{ij}}{a_i b_j}\right)
+    \le \frac{a_i b_j}{N^2}\ln\!\left(\frac{N^2}{a_i^2 b_j^2}\mathbb{E}[n_{ij}^2]\right),
+  \]
+  which yields the tight marginal bound upon summing over $(i,j)$. Because $\sum_{ij} a_i b_j/N^2=1$, a second application of Jensen's inequality gives
+  \[
+    \frac{1}{N(N-1)}\sum_{i=1}^R (a_i-1)\sum_{j=1}^C (b_j-1) + \frac{RC}{N}
+    = \frac{(N-R)(N-C)+RC(N-1)}{N(N-1)}
+    = \frac{N+RC-R-C}{N-1},
+  \]
+  establishing the simple bound. Part~(3) follows immediately since $(N+RC-R-C)/(N-1)\to 1$ as $N\to\infty$ for fixed $R,C$.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_vinh_bounds.pdf}
+  \caption{Exact random baselines and Theorem~7 upper bounds \citep{vinh2010} evaluated analytically via~\eqref{eq:vinh-emi} and~\eqref{eq:vinh-thm7}. (a)~Balanced $N=100$ partitions ($R=C=K$): $\mathbb{E}\{I(U,V)\}$ and both bounds climb steeply relative to the maximum possible MI ($\approx\ln K$) as $K$ increases. (b)~Normalized baseline $\mathbb{E}\{I\}/\ln K$ and simple bound as functions of $N/K$: for $N/K\ge 100$, chance inflation becomes negligible and unadjusted NID safely retains metricity.}
+  \label{fig:vinh-bounds}
+\end{figure}
+
+\subsubsection{Implications: Metricity, Range Utilization, and Trade-Offs}
+Synthesizing Theorems~\ref{thm:vinh-metric}--\ref{thm:vinh-thm7}, \citet{vinh2010} advocate \textbf{NID} ($d_{\max}$) as the general-purpose information-theoretic measure:
+\begin{itemize}
+  \item \emph{Metricity with superior range utilization.} Among the five normalized distances, only NVI ($d_{\mathrm{joint}}$) and NID ($d_{\max}$) are true metrics. Because $\max\{H(U),H(V)\}\le H(U,V)$ (and strictly tighter than fixed bounds such as $\ln N$ or $2\ln K^*$ used by \citealp{meila2007}), NID exploits more of the nominal $[0,1]$ interval. It also avoids the class-distribution defect identified by \citet{wu2009}, which penalizes $\mathrm{NMI}_{\min}$, $D_{\min}$, $d_{\min}$, and $\mathrm{Ad}_{\min}$ when a balanced partition is compared against a skewed ground truth.
+  \item \emph{The metricity versus chance-correction trade-off.} Exact chance correction destroys the triangle inequality (Theorem~\ref{thm:vinh-thm7}(1)). Fortunately, Theorem~\ref{thm:vinh-thm7}(2--3) and Figure~\ref{fig:vinh-bounds}(b) yield a practical decision rule governed by the sample-to-cluster ratio $N/K$: when $N/K$ is large (e.g., $N/K\ge 100$), $\mathbb{E}\{I\}$ is negligible and unadjusted NID remains both nearly zero-baselined and metric. On the skewed $R=C=10$ benchmark of \citet[Sec.~4.2]{vinh2010} ($a=[N/10]\times 10$, $b=\frac{N}{100}[2,4,6,8,10,10,12,14,16,18]$), raising $N$ from $100$ to $1000$ cuts $\mathbb{E}\{I\}$ from $0.4618$ (bounds $0.5584<0.5978$, vs.\ $\ln 10\approx 2.3026$) to $0.0422$ (bounds $0.0764<0.0780$). Conversely, in low-$N/K$ regimes such as microarray clustering ($N=38$, $K=10$, simple bound $1.16$), chance adjustment via $\mathrm{AMI}_{\max}$ is indispensable.
+\end{itemize}
+\noindent While \citet{vinh2010} resolve normalization, metricity, and constant-baseline chance correction, three theoretical limitations remain open—how to choose between AMI and ARI across cluster-size distributions, whether zero-mean adjustment suffices to remove ranking bias, and whether permutation nulls capture the true coding cost of comparing partitions—motivating the three frameworks analyzed in Sections~\ref{sec:romano}--\ref{sec:newman}.
+
+\subsubsection{Algorithmic and Computational Aspects}
+Direct summation of~\eqref{eq:vinh-emi} over all contingency tables sharing marginals $(a,b)$ is combinatorially intractable, whereas exploiting cell-wise marginalization reduces exact evaluation of $\mathbb{E}\{I(U,V)\}$ to summing $\sum_{i=1}^R\sum_{j=1}^C\bigl(\min\{a_i,b_j\}-\max\{0,a_i+b_j-N\}+1\bigr)$ terms. Since $\sum_{ij}\min\{a_i,b_j\}\le \min\bigl\{C\sum_i a_i, R\sum_j b_j\bigr\} = N\min\{R,C\}$, exact $\mathrm{AMI}_B$ runs in \textbf{$O(N\min\{R,C\})$} time (conservatively bounded by $O(N\max\{R,C\})$). Numerically, computing $P(n_{ij})$ in log-space via $\ln\Gamma(\cdot)$ or via the hypergeometric ratio recurrence prevents factorial overflow for large~$N$, and memoizing unique marginal pairs $(a_i,b_j)$ eliminates redundant work when cluster sizes repeat. Finally, Theorem~\ref{thm:vinh-thm7} offers an $O(RC)$ tight diagnostic bound and an $O(1)$ simple bound to decide cheaply whether exact chance adjustment is warranted.
+
+% =====================================================================
+\subsection{Generalized Chance Adjustment via Tsallis \texorpdfstring{$q$}{q}-Entropy: Romano et al.\ (2016)}
+\label{sec:romano}
+
+\subsubsection{Problem Identified}
+Although AMI \citep{vinh2009,vinh2010} and ARI \citep{hubert1985} both achieve a zero baseline for independent random partitions, they originate from seemingly unrelated traditions (Shannon information theory versus pair-counting), and the literature lacked principled guidelines specifying when each measure should be preferred. In practice, users frequently computed both indices without knowing how to resolve disagreements. Moreover, \citet{romano2016} identify two further shortcomings of unadjusted and mean-adjusted measures:
+\begin{enumerate}
+  \item \emph{Imbalance-driven baseline drift.} For unadjusted normalized measures, the random baseline varies not only with the number of clusters $R,C$, but also with the relative cluster-size imbalance of the partitions.
+  \item \emph{Residual selection bias.} Even after subtracting the random expectation so that $\mathbb{E}[S(U,V)]=0$, selecting the best-scoring candidate among several random partitions with varying cluster counts can remain biased toward finer partitions because their null distributions exhibit larger variance.
+\end{enumerate}
+
+\subsubsection{Theoretical Formulation and Derivations}
+To bridge pair-counting and Shannon information theory, \citet{romano2016} adopt the Tsallis $q$-entropy \citep{tsallis1988,furuichi2006,simovici2007}. For $q\in\mathbb{R}^+\setminus\{1\}$, the $q$-entropy of a partition $V$ and the conditional $q$-entropy of $V$ given $U$ are defined as
+\begin{equation}
+  H_q(V) = \frac{1}{q-1}\!\left(1 - \sum_{j=1}^{C}\Bigl(\frac{b_j}{N}\Bigr)^q\right),
+  \qquad
+  H_q(V\mid U) = \sum_{i=1}^{R}\Bigl(\frac{a_i}{N}\Bigr)^q \frac{1}{q-1}\!\left(1 - \sum_{j=1}^{C}\Bigl(\frac{n_{ij}}{a_i}\Bigr)^q\right),
+  \label{eq:tsallis-ent}
+\end{equation}
+with joint $q$-entropy $H_q(U,V)$ defined analogously over $n_{ij}/N$. As $q\to 1$, all quantities recover Shannon entropy in nats. The generalized mutual information and generalized variation of information are
+\begin{align}
+  \mathrm{MI}_q(U,V) &= H_q(U) + H_q(V) - H_q(U,V) = H_q(V) - H_q(V\mid U), \\
+  \mathrm{VI}_q(U,V) &= 2H_q(U,V) - H_q(U) - H_q(V) = H_q(U\mid V) + H_q(V\mid U).
+\end{align}
+For $q>1$, $\mathrm{MI}_q$ is guaranteed non-negative \citep{furuichi2006}; for any $q\in\mathbb{R}^+\setminus\{1\}$, setting $\mathrm{VI}_q\ge 0$ yields the upper bound $\mathrm{MI}_q(U,V)\le\tfrac{1}{2}\bigl(H_q(U)+H_q(V)\bigr)$, defining the normalized variant
+\begin{equation}
+  \mathrm{NMI}_q(U,V) = \frac{\mathrm{MI}_q(U,V)}{\frac{1}{2}\bigl(H_q(U)+H_q(V)\bigr)}.
+  \label{eq:nmiq}
+\end{equation}
+Crucially, \citet{simovici2007} established that $q=2$ connects Tsallis entropy linearly to the Rand index $\mathrm{RI}(U,V)$ and Mirkin index $\mathrm{MK}(U,V)=2(N_{10}+N_{01})$:
+\begin{equation}
+  \mathrm{VI}_2(U,V)
+  = \frac{1}{N^2}\!\left(\sum_i a_i^2 + \sum_j b_j^2 - 2\sum_{ij}n_{ij}^2\right)
+  = \frac{1}{N^2}\mathrm{MK}(U,V)
+  = \frac{N-1}{N}\bigl(1 - \mathrm{RI}(U,V)\bigr).
+  \label{eq:simovici}
+\end{equation}
+By contrast, R\'enyi entropy fails to recover pair-counting at $q=2$ because of its outer logarithm, making Tsallis entropy the canonical bridge.
+
+\paragraph{Exact baseline adjustment in $\mathcal{L}_\phi$.}
+\citet{romano2016} introduce the linear contingency-table family
+\[
+  \mathcal{L}_\phi = \Bigl\{S(U,V) = \alpha + \beta\sum_{i=1}^R\sum_{j=1}^C \phi_{ij}(n_{ij})\Bigr\},
+\]
+where $\alpha,\beta$ depend only on $(N,a,b)$ and $\phi_{ij}$ are bounded real functions. This generalizes the pair-counting family $\mathcal{L}$ of \citet{albatineh2006} (which sets $\phi_{ij}(x)=x^2$). By linearity of expectation over permutations, $\mathbb{E}[S(U,V)] = \alpha + \beta\sum_{ij}\mathbb{E}[\phi_{ij}(n_{ij})]$, where each expectation sums against the univariate hypergeometric PMF~\eqref{eq:hyp-pmf}. Setting $\phi_{ij}(n_{ij})=n_{ij}^q$ yields the exact chance-adjusted generalized measures $\mathrm{AMI}_q$ and $\mathrm{AVI}_q$:
+\begin{theorem}[Baseline-adjusted generalized IT measures; \citealp{romano2016}]
+  \label{thm:amiq}
+  Under the permutation null model and with normalization $\max\mathrm{MI}_q = \frac{1}{2}(H_q(U)+H_q(V))$, $\mathrm{AMI}_q$ and $\mathrm{AVI}_q$ coincide and admit the closed form
+  \begin{equation}
+    \mathrm{AMI}_q(U,V)
+    \triangleq \frac{\mathrm{MI}_q - \mathbb{E}[\mathrm{MI}_q]}{\max\mathrm{MI}_q - \mathbb{E}[\mathrm{MI}_q]}
+    = \mathrm{AVI}_q(U,V)
+    = \frac{\sum_{ij} n_{ij}^q - \sum_{ij} \mathbb{E}[n_{ij}^q]}{\frac{1}{2}\!\left(\sum_i a_i^q + \sum_j b_j^q\right) - \sum_{ij} \mathbb{E}[n_{ij}^q]},
+    \label{eq:amiq}
+  \end{equation}
+  where $\mathbb{E}[n_{ij}^q]$ is evaluated via~\eqref{eq:hyp-pmf}. Moreover:
+  \textup{(i)}~$\lim_{q\to 1}\mathrm{AMI}_q = \mathrm{AMI}_{\mathrm{sum}}$ (Shannon entropy, Eq.~\eqref{eq:vinh-ami}); and
+  \textup{(ii)}~$\mathrm{AMI}_2 = \mathrm{AVI}_2 = \mathrm{ARI}$ (by~\eqref{eq:simovici}).
+\end{theorem}
+\noindent Note that all constant prefactors $1/\bigl((q-1)N^q\bigr)$ cancel between numerator and denominator in~\eqref{eq:amiq}, leaving only the $q$-th power discrepancy of the table entries relative to its maximum possible value.
+
+\paragraph{Large-sample asymptotics in $\mathcal{N}_\phi$.}
+To handle non-linear indices such as the Jaccard coefficient, \citet{romano2016} define the broader family $\mathcal{N}_\phi = \bigl\{S(U,V) = \phi(n_{11}/N,\dots,n_{RC}/N)\bigr\}$ for bounded $\phi$ (so $\mathcal{L}_\phi\subseteq\mathcal{N}_\phi$). Because $\mathrm{Var}(n_{ij}/N) = \frac{1}{N}\frac{a_i}{N}\frac{b_j}{N}\bigl(1-\frac{a_i}{N}\bigr)\bigl(1+\frac{1}{N-1}-\frac{b_j}{N}\bigr)\to 0$ as $N\to\infty$ with fixed proportions $a_i/N, b_j/N$, a second-order Taylor expansion around $\mu_{ij} = \frac{a_i b_j}{N^2}$ gives $\lim_{N\to\infty}\mathbb{E}[S(U,V)] = \phi(\mu)$ and $\lim_{N\to\infty}\mathrm{Var}(S(U,V)) = 0$. Applied to $\mathrm{MI}_q$ and $H_q(U,V)$, this yields the non-additivity limit
+\begin{align}
+  \lim_{N\to\infty}\mathbb{E}[H_q(U,V)] &= H_q(U)+H_q(V)-(q-1)H_q(U)H_q(V), \nonumber\\
+  \lim_{N\to\infty}\mathbb{E}[\mathrm{MI}_q(U,V)] &= (q-1)H_q(U)H_q(V).
+  \label{eq:tsallis-limit}
+\end{align}
+Equation~\eqref{eq:tsallis-limit} immediately explains a crucial asymmetry between AMI and ARI: as $q\to 1$, $\mathbb{E}[\mathrm{MI}_1]\to 0$ so $\mathrm{AMI}\to\mathrm{NMI}$ for large $N$, whereas at $q=2$, $\mathbb{E}[\mathrm{MI}_2]\to H_2(U)H_2(V)>0$, meaning that the Rand index \emph{always} requires chance correction even in the infinite-sample limit.
+
+\paragraph{Statistical standardization via exact variance.}
+To counter selection bias (building on \citealp{romano2014}), \citet{romano2016} standardize $S\in\mathcal{L}_\phi$ by subtracting its null expectation and dividing by its null standard deviation. Computing $\mathrm{Var}(S) = \beta^2\bigl(\mathbb{E}[(\sum_{ij}\phi_{ij}(n_{ij}))^2] - (\sum_{ij}\mathbb{E}[\phi_{ij}(n_{ij})])^2\bigr)$ requires the second moment $\sum_{ij,i'j'}\mathbb{E}[\phi_{ij}(n_{ij})\phi_{i'j'}(n_{i'j'})]$. Factoring the joint law as $P(n_{ij})P(n_{i'j'}\mid n_{ij})$ splits into four index cases: (1)~$i'=i,j'=j$ (deterministic); (2)~$i'=i,j'\neq j$ ($\tilde n_{ij'}\sim\mathrm{Hyp}(a_i-n_{ij},b_{j'},N-b_j)$); (3)~$i'\neq i,j'=j$ ($\tilde n_{i'j}\sim\mathrm{Hyp}(b_j-n_{ij},a_{i'},N-a_i)$); and (4)~$i'\neq i,j'\neq j$ (further conditioned on $\tilde n_{ij'}$, yielding $\tilde{\tilde n}_{i'j'}\sim\mathrm{Hyp}(a_{i'},b_{j'}-\tilde n_{ij'},N-a_i)$). Setting $\phi_{ij}(x)=x^q$ gives the standardized generalized measure:
+\begin{equation}
+  \mathrm{SMI}_q(U,V)
+  \triangleq \frac{\mathrm{MI}_q - \mathbb{E}[\mathrm{MI}_q]}{\sqrt{\mathrm{Var}(\mathrm{MI}_q)}}
+  = \mathrm{SVI}_q(U,V)
+  = \frac{\sum_{ij} n_{ij}^q - \sum_{ij} \mathbb{E}[n_{ij}^q]}{\sqrt{\mathbb{E}\!\left[\bigl(\sum_{ij} n_{ij}^q\bigr)^2\right] - \bigl(\sum_{ij}\mathbb{E}[n_{ij}^q]\bigr)^2}}.
+  \label{eq:smiq}
+\end{equation}
+As special cases, $\lim_{q\to 1}\mathrm{SMI}_q = \mathrm{SMI} = \mathrm{SG}$ (the standardized $G$-statistic) and $\mathrm{SMI}_2 = \mathrm{SRI} \triangleq (\mathrm{RI}-\mathbb{E}[\mathrm{RI}])/\sqrt{\mathrm{Var}(\mathrm{RI})}$ (the standardized Rand index). Moreover, $\mathrm{SMI}_q$ acts as a non-parametric independence test statistic: by Cantelli's (one-sided Chebyshev) inequality, the $p$-value for testing independence of $U$ and $V$ satisfies
+\begin{equation}
+  p\text{-value} \le \frac{1}{1 + \mathrm{SMI}_q(U,V)^2} \qquad (\mathrm{SMI}_q > 0).
+  \label{eq:cantelli}
+\end{equation}
+
+\subsubsection{Implications: Cluster-Distribution Preferences}
+Theorem~\ref{thm:amiq} turns the previously disjoint choice between AMI and ARI into the choice of a single continuous exponent $q$. Analyzing the curvature of $H_q$ reveals two distinct structural biases:
+\begin{enumerate}
+  \item \emph{Purity (precision) sensitivity via $H_q(V\mid U)$.} As illustrated in Figure~\ref{fig:tsallis-pref}(a), the range of binary $q$-entropy $H_q(p)=\frac{1}{q-1}(1-p^q-(1-p)^q)$ widens substantially as $q$ decreases. Because $H_q(V\mid U)$ in~\eqref{eq:tsallis-ent} averages row entropies, small $q$ penalizes mixed rows much more sharply and strongly rewards \emph{pure} clusters (rows containing a single non-zero entry).
+  \item \emph{Cluster-balance sensitivity via the denominator $\frac{1}{2}(H_q(U)+H_q(V))$.} When candidate solutions differ in their cluster-size marginals, small $q$ gives balanced partitions a markedly higher entropy $H_q(U)$, inflating the denominator of $\mathrm{AMI}_q$ and thus favoring \emph{unbalanced} candidate partitions over balanced ones.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Constructive $4\times 4$ contingency tables from \citet[Figs.~8--9]{romano2016} comparing candidate partitions $U_1, U_2$ against an unbalanced reference $V=[10,10,10,70]$ and a balanced reference $V=[25,25,25,25]$ ($N=100$). Exact $\mathrm{AMI}_1$ ($\mathrm{AMI}_{\mathrm{sum}}$) and $\mathrm{AMI}_2$ ($\mathrm{ARI}$) scores are listed beneath each table; bold indicates the winner.}
+  \label{tab:romano-tables}
+  \small
+  \textbf{(a) Unbalanced reference $V=[10,10,10,70]$}\\[4pt]
+  \begin{tabular}{r|rrrr@{\hspace{2.2em}}r|rrrr}
+    \toprule
+    $U_1$ & 10 & 10 & 10 & 70 & $U_2$ & 10 & 10 & 10 & 70 \\
+    \midrule
+    8  & 8 & 0 & 0 & 0  & 10 & 7 & 1 & 1 & 1 \\
+    7  & 0 & 7 & 0 & 0  & 10 & 1 & 7 & 1 & 1 \\
+    7  & 0 & 0 & 7 & 0  & 10 & 1 & 1 & 7 & 1 \\
+    78 & 2 & 3 & 3 & 70 & 70 & 1 & 1 & 1 & 67 \\
+    \midrule
+    \multicolumn{5}{c@{\hspace{2.2em}}}{$\mathrm{AMI}_1=\mathbf{0.678},\;\mathrm{ARI}=0.740$} &
+    \multicolumn{5}{c}{$\mathrm{AMI}_1=0.505,\;\mathrm{ARI}=\mathbf{0.777}$} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{8pt}
+  \textbf{(b) Balanced reference $V=[25,25,25,25]$}\\[4pt]
+  \begin{tabular}{r|rrrr@{\hspace{2.2em}}r|rrrr}
+    \toprule
+    $U_1$ & 25 & 25 & 25 & 25 & $U_2$ & 25 & 25 & 25 & 25 \\
+    \midrule
+    17 & 17 & 0 & 0 & 0  & 24 & 20 & 2 & 1 & 1 \\
+    17 & 0 & 17 & 0 & 0  & 25 & 2 & 20 & 2 & 1 \\
+    17 & 0 & 0 & 17 & 0  & 23 & 1 & 1 & 20 & 1 \\
+    49 & 8 & 8 & 8 & 25  & 28 & 2 & 2 & 2 & 22 \\
+    \midrule
+    \multicolumn{5}{c@{\hspace{2.2em}}}{$\mathrm{AMI}_1=\mathbf{0.578},\;\mathrm{ARI}=0.405$} &
+    \multicolumn{5}{c}{$\mathrm{AMI}_1=0.507,\;\mathrm{ARI}=\mathbf{0.565}$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:romano-tables} and Figure~\ref{fig:tsallis-pref}(b--c) exhibit the exact crossover between $\mathrm{AMI}_1$ and $\mathrm{ARI}$:
+\begin{itemize}
+  \item \emph{Unbalanced reference with small clusters ($V=[10,10,10,70]$).} Candidate $U_1$ isolates the three small clusters with perfect purity, placing the 8 misclassified items into the dominant cluster; $U_2$ mixes noise into every small cluster. Because $q=2$ weights cells quadratically, the large cluster ($70^2$) overwhelms the small-cluster purity gains, so $\mathrm{ARI}$ selects $U_2$ ($0.777>0.740$). By contrast, $\mathrm{AMI}_1$ rewards the pure small clusters and selects $U_1$ ($0.678>0.505$).
+  \item \emph{Balanced reference with large equal clusters ($V=[25,25,25,25]$).} Candidate $U_1$ carves out three small pure clusters of size~17 and dumps 49 points into one swollen cluster, sacrificing recall. Candidate $U_2$ recovers balanced clusters close to the ground truth. Here $\mathrm{AMI}_1$ still over-rewards $U_1$'s purity ($0.578>0.507$), whereas $\mathrm{ARI}$ correctly favors the balanced, higher-recall partition $U_2$ ($0.565>0.405$).
+\end{itemize}
+Combining these findings with~\eqref{eq:tsallis-limit} yields the operational guideline of \citet{romano2016}: \textbf{use AMI} (or NMI when $N$ is large) when the reference clustering is \emph{unbalanced and contains small clusters}; \textbf{use ARI} when the reference clustering consists of \emph{large, roughly equal-sized clusters}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_tsallis_preference.pdf}
+  \caption{Exact analytical mechanism behind cluster-distribution preferences in $\mathrm{AMI}_q$ \citep{romano2016}. (a)~Binary Tsallis $q$-entropy exhibits wider variation between balanced ($p=0.5$) and unbalanced partitions when $q$ is small. (b--c)~Exact $\mathrm{AMI}_q(U,V)$ curves evaluated on the contingency tables in Table~\ref{tab:romano-tables} via~\eqref{eq:hyp-pmf}--\eqref{eq:amiq}; in both cases, the preferred partition flips between $q=1$ (AMI) and $q=2$ (ARI).}
+  \label{fig:tsallis-pref}
+\end{figure}
+
+\subsubsection{Algorithmic and Computational Aspects}
+Direct evaluation of $\mathbb{E}[n_{ij}^q]$ in~\eqref{eq:amiq} via factorials risks overflow and redundant work. \citet{romano2016} exploit the constant-time hypergeometric recurrence
+\[
+  P(n_{ij}+1) = P(n_{ij})\,\frac{(a_i-n_{ij})(b_j-n_{ij})}{(n_{ij}+1)(N-a_i-b_j+n_{ij}+1)},
+\]
+initializing at $\max\{0,a_i+b_j-N\}$ to achieve \textbf{$O\bigl(N\max\{R,C\}\bigr)$} exact complexity for $\mathrm{AMI}_q$ (down from $O(N!)$ brute-force table enumeration). In contrast, computing the four-index nested conditional sums in the exact variance of $\mathrm{SMI}_q$ incurs \textbf{$O\bigl(N^3 C\max\{R,C\}\bigr)$} time (or $O\bigl(N^3 R\max\{R,C\}\bigr)$ under the symmetric conditioning). Because $\mathrm{Var}(\mathrm{MI}_q)\to 0$ as $N/(RC)$ grows, \citet{romano2016} recommend restricting exact $\mathrm{SMI}_q$ to small-$N$ settings and reverting to $\mathrm{AMI}_q$ (or NMI for $q\to 1$) when $N/(RC)$ is large.
+
+% =====================================================================
+\subsection{Type~I/II Bias, Monotonicity, and \texorpdfstring{$p$}{p}-Value Adjustment: Klede et al.\ (2023)}
+\label{sec:klede}
+
+\subsubsection{Problem Identified}
+While \citet{romano2016} demonstrated empirically that variance standardization suppresses selection bias, three critical deficiencies remained unresolved:
+\begin{enumerate}
+  \item \emph{No exact ranking unbiasedness.} Because the permutation distribution of $\mathrm{MI}_q$ is discrete and typically skewed rather than Gaussian, standardizing by its first two moments ($\mathrm{SMI}_q$) only approximates tail probabilities and still fails exact ranking unbiasedness for finite $N$.
+  \item \emph{Non-monotonicity of $\mathrm{SMI}_q$.} \citet{gosgens2021} showed that $\mathrm{SMI}_1$ can \emph{decrease} when a candidate partition is modified to agree strictly more closely with the reference clustering—a severe conceptual flaw that led them to reject standardized measures altogether.
+  \item \emph{Prohibitive runtime.} The $O\bigl(N^3 C\max\{R,C\}\bigr)$ complexity of $\mathrm{SMI}_q$ renders it unusable beyond a few hundred objects.
+\end{enumerate}
+
+\subsubsection{Theoretical Formulation and Derivations}
+Following \citet{gosgens2021}, call a distribution $\mathcal{V}$ over partitions \emph{element-symmetric} if every pair of partitions $V,V'$ with identical cluster sizes has equal probability (e.g., the uniform distribution over partitions into $C$ clusters). \citet{klede2023} formalize the two distinct bias criteria for a comparison measure $S$:
+
+\begin{definition}[Type~I and Type~II unbiasedness; \citealp{gosgens2021,klede2023}]
+  \label{def:bias12}
+  Let $\theta(x)=\mathbf{1}_{x>0}+\frac{1}{2}\mathbf{1}_{x=0}$ be the Heaviside step function with $\theta(0)=\frac{1}{2}$. For every reference partition $U$ with $1<R<N$:
+  \begin{itemize}
+    \item $S$ is \emph{Type~I unbiased} if there exists a constant $c$ such that $\mathbb{E}_{V\sim\mathcal{V}}[S(U,V)] = c$ for every element-symmetric distribution~$\mathcal{V}$.
+    \item $S$ is \emph{Type~II unbiased} if for every pair of element-symmetric distributions $\mathcal{V},\mathcal{V}'$,
+    \begin{equation}
+      \mathbb{E}_{V\sim\mathcal{V},\,V'\sim\mathcal{V}'}\!\bigl[\theta\bigl(S(U,V) - S(U,V')\bigr)\bigr] = \frac{1}{2}.
+      \label{eq:type2}
+    \end{equation}
+  \end{itemize}
+\end{definition}
+
+Intuitively, Type~I unbiasedness demands a constant expected \emph{value} (which $\mathrm{AMI}_q$ satisfies with $c=0$), whereas Type~II unbiasedness demands a fair expected \emph{rank} when choosing among competing candidates against a fixed ground truth. Figure~\ref{fig:type12}(a) shows why Type~I does not imply Type~II: two zero-mean null distributions with unequal variance or skewness produce $\mathbb{P}(S_2>S_1)\neq\frac{1}{2}$.
+
+\paragraph{The $p$-value adjusted generalized MI ($\mathrm{PMI}_q$).}
+Rather than matching moments to a Gaussian approximation, \citet{klede2023} evaluate the score directly against its exact permutation distribution (equivalently, $1$ minus the one-sided $p$-value):
+\begin{equation}
+  \mathrm{PMI}_q(U,V) \triangleq \mathbb{E}_{\sigma\in S_N}\!\bigl[\theta\bigl(\mathrm{MI}_q(U,V) - \mathrm{MI}_q(\sigma(U),V)\bigr)\bigr],
+  \label{eq:pmiq}
+\end{equation}
+where $S_N$ is the symmetric group of all $N!$ permutations of the object indices. Because marginal entropies $H_q(U),H_q(V)$ are invariant under $\sigma$,~\eqref{eq:pmiq} equals $\mathbb{E}_{\sigma\in S_N}[\theta(H_q(\sigma(U),V)-H_q(U,V))]$. For $q>1$ it reduces to comparing $\sum_{ij} n_{ij}^q$ against $\sum_{ij} (n'_{ij})^q$; in particular, $\mathrm{PMI}_2$ is precisely the $p$-value adjustment of the Rand index.
+
+\begin{proposition}[Strict unbiasedness of $\mathrm{PMI}_q$; \citealp{klede2023}]
+  \label{prop:pmiq-unbiased}
+  For every $q\in\mathbb{R}^+$, $\mathrm{PMI}_q$ is both Type~I unbiased (with constant baseline $c=\tfrac{1}{2}$) and Type~II unbiased.
+\end{proposition}
+\begin{proof}[Proof sketch]
+  Using $\theta(x)=1-\theta(-x)$ and substituting $\tilde\sigma=\sigma^{-1}$, $\tilde V=\sigma^{-1}(V)$ in~\eqref{eq:pmiq} gives the exact symmetry $\mathrm{PMI}_q(U,V) = 1 - \mathbb{E}_{\tilde\sigma\in S_N}[\theta(H_q(U,\tilde V) - H_q(\tilde\sigma(U),\tilde V))]$. For any element-symmetric $\mathcal{V}$, $\tilde V$ has the same law as $V$, so taking $\mathbb{E}_{V\sim\mathcal{V}}$ yields $\mathbb{E}[\mathrm{PMI}_q(U,V)] = 1 - \mathbb{E}[\mathrm{PMI}_q(U,\tilde V)] = \tfrac{1}{2}$ (Type~I). Applying the same invariance simultaneously to independent element-symmetric $\mathcal{V},\mathcal{V}'$ yields $\mathbb{E}[\theta(\mathrm{PMI}_q(U,V)-\mathrm{PMI}_q(U,V'))] = 1 - \mathbb{E}[\theta(\mathrm{PMI}_q(U,\tilde V)-\mathrm{PMI}_q(U,\tilde V'))] = \tfrac{1}{2}$ (Type~II).
+\end{proof}
+
+\paragraph{Monotonicity and the critical threshold $q\ge 2$.}
+Following \citet{gosgens2021}, define two atomic operations that strictly increase agreement with respect to a reference partition $U$: a \emph{perfect split} splits a cluster $V_j\in V$ into non-empty $V'_{j_1},V'_{j_2}\in V'$ such that every $U_i\cap V_j$ lies entirely inside either $V'_{j_1}$ or $V'_{j_2}$; a \emph{perfect merge} merges two clusters $V_1,V_2\in V$ that both lie entirely inside a single $U_i$. A partition $V'$ is a \emph{$U$-consistent improvement} of $V$ if it is reachable from $V$ by a finite sequence of perfect splits and perfect merges. A measure $S$ is \emph{monotonous} if $S(U,V') > S(U,V)$ for every $U$-consistent improvement $V'$ (with $1<R<N$).
+
+\begin{theorem}[Monotonicity of $\mathrm{PMI}_q$ for $q\ge 2$; \citealp{klede2023}]
+  \label{thm:pmiq-mono}
+  Let $U,V$ be partitions with $1<R<N$ and let $V'$ be a $U$-consistent improvement of $V$. Then $\mathrm{PMI}_q(U,V') > \mathrm{PMI}_q(U,V)$ for all $q \ge 2$.
+\end{theorem}
+\begin{proof}[Proof outline]
+  Write $\log_q(y)=(y^{1-q}-1)/(1-q)$ for $q\neq 1$ and define $h_q(p) \triangleq p^q\log_q(p) = \frac{p^q-p}{q-1}$ with $h_q(0)=0$. Since $h_q''(p) = q p^{q-2} > 0$ for all $p>0, q>0$, $h_q$ is strictly convex and hence strictly superadditive: $h_q(p_1+p_2)\ge h_q(p_1)+h_q(p_2)$ with equality iff $p_1=0$ or $p_2=0$.
+  \begin{enumerate}
+    \item \emph{Perfect split (Lemma~4.1).} When $V_j$ is split into $V'_{j_1},V'_{j_2}$, the joint entropy change is $\Delta H_q = H_q(U,V')-H_q(U,V) = \sum_i\bigl[h_q(n_{ij}/N)-h_q(n'_{ij_1}/N)-h_q(n'_{ij_2}/N)\bigr]\ge 0$, with equality \emph{if and only if} the split is perfect with respect to $U$. For $1<R<N$, there exists at least one permutation $\sigma$ under which the split is \emph{not} perfect, so $H_q(\sigma(U),V') > H_q(\sigma(U),V)$ while $H_q(U,V')=H_q(U,V)$, strictly raising $\mathrm{PMI}_q$.
+    \item \emph{Perfect merge (Lemma~4.2).} Conversely, merging $V'_{j_1},V'_{j_2}$ into $V_j$ of size $b_j$ gives a perfect-merge entropy drop $\Delta H_q^{\mathrm{perfect}}(b_j) = h_q(b_j/N)-h_q(b'_{j_1}/N)-h_q((b_j-b'_{j_1})/N)$. Its second derivative with respect to $b_j$ is
+    \begin{equation}
+      \frac{d^2}{db_j^2}\Delta H_q^{\mathrm{perfect}}
+      = \frac{q}{N^q}\!\left(b_j^{q-2} - (b_j - b'_{j_1})^{q-2}\right) \ge 0
+      \quad\Longleftrightarrow\quad q \ge 2
+      \label{eq:lemma42}
+    \end{equation}
+    for all $b_j > b'_{j_1} > 0$. This convexity implies superadditivity of $\Delta H_q^{\mathrm{perfect}}$, so a perfect merge strictly maximizes the joint-entropy decrease over any non-perfect merge ($\Delta H_q^{\mathrm{perfect}} > \Delta H_q^{\mathrm{not\ perfect}}$ for $q\ge 2$). Because at least one permutation $\sigma$ renders the merge non-perfect, $H_q(\sigma(U),V) - H_q(U,V)$ strictly increases for that $\sigma$ while never decreasing for any other, proving $\mathrm{PMI}_q(U,V') > \mathrm{PMI}_q(U,V)$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_type12_monotonicity.pdf}
+  \caption{Key theoretical mechanisms in \citet{klede2023}. (a)~Analytical illustration that equal zero means (Type~I unbiased) do not prevent unfair ranking (Type~II bias) when null distributions differ in variance or skewness; here $S_1\sim\mathcal{N}(0,0.35^2)$ and $S_2\sim\mathrm{Gamma}(2.5,0.65)-1.625$ both satisfy $\mathbb{E}=0$ yet $\mathbb{P}(S_2>S_1)=0.43$. Applying the permutation CDF maps each null to $\mathrm{Uniform}[0,1]$, restoring exact parity. (b)~Curvature term from Lemma~4.2~\eqref{eq:lemma42}: non-negative iff $q\ge 2$, marking the Rand index ($q=2$) as the exact onset of provable monotonicity.}
+  \label{fig:type12}
+\end{figure}
+
+\subsubsection{Implications}
+Table~\ref{tab:bias-taxonomy} summarizes the theoretical positioning of $\mathrm{PMI}_2$ relative to classical and standardized indices reviewed in \citet{gosgens2021} and \citet{klede2023}. Two insights stand out:
+\begin{itemize}
+  \item \emph{First simultaneously Type~II unbiased and monotonous measure.} Even on the tiny counterexample $N=4$, $U=\{\{1,4\},\{2,3\}\}$ compared against uniform 2-cluster and 3-cluster partitions, \citet[Table~3]{klede2023} show that NMI ($\frac{1}{7}$), RI ($\frac{1}{3}$), $\mathrm{AMI}_1$ ($\frac{11}{21}$), $\mathrm{AMI}_2$ ($\frac{11}{21}$), $\mathrm{SMI}_1$ ($\frac{25}{42}$), and $\mathrm{SMI}_2$ ($\frac{25}{42}$) all violate~\eqref{eq:type2}. Only $\mathrm{PMI}_q$ achieves exact $\frac{1}{2}$, and only for $q\ge 2$ is it also provably monotonous.
+  \item \emph{Theoretical tension with \citet{romano2016}.} Selecting $\mathrm{PMI}_2$ secures monotonicity and speed, yet commits to the pair-counting exponent $q=2$. As shown in Section~\ref{sec:romano}, $q=2$ is less sensitive to purity in small clusters under unbalanced ground truths than $q\to 1$—precisely the regime where $\mathrm{PMI}_1$ loses monotonicity. Thus no single index simultaneously dominates on unbalanced small-cluster sensitivity, exact Type~II unbiasedness, and strict monotonicity.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of theoretical properties across representative clustering comparison measures (adapted from \citealp[Table~2 \& Table~3]{klede2023}). ``$\circ$'' indicates approximate satisfaction (for $\mathrm{SMI}_q$, empirical near-unbiasedness; for $\mathrm{PMI}_2$ and $\mathrm{SMI}_2$, tractable via Monte Carlo or $\Phi(\mathrm{SMI}_2)$).}
+  \label{tab:bias-taxonomy}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+    \toprule
+    Property & NMI & VI & Jaccard & RI & $\mathrm{AMI}_1$ & $\mathrm{AMI}_2$ (ARI) & $\mathrm{SMI}_1$ & $\mathrm{SMI}_2$ & $\mathrm{PMI}_2$ \\
+    \midrule
+    Type~I unbiased    & $\times$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+    Type~II unbiased   & $\times$ & $\times$ & $\times$ & $\times$ & $\times$     & $\times$     & $\circ$      & $\circ$      & $\checkmark$ \\
+    Monotonicity       & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ \\
+    Comp.\ tractable   & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ & $\circ$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsubsection{Algorithmic Improvements}
+Exact computation of $\mathrm{PMI}_q$ requires summing over all contingency tables with fixed marginals and is intractable even for modest $N$. \citet{klede2023} therefore contribute two complementary approximation algorithms:
+\begin{enumerate}
+  \item \emph{Exact $O(RC)$ reformulation of $\mathrm{SMI}_2$ and normal-CDF approximation.} Using $\mathrm{SMI}_2 = \mathrm{SRI}$, the exact second moment of $T=\sum_{ij}\binom{n_{ij}}{2}$ under the hypergeometric distribution simplifies via generalized Stirling numbers $S_{2,2}(m,l)$:
+  \begin{equation}
+    \mathbb{E}\!\left[\binom{n_{ij}}{2}^m \,\middle|\, n_{ij}\sim\mathrm{Hyp}(a_i,b_j,N)\right]
+    = \sum_{l=2}^{\min(N,2m)} \frac{S_{2,2}(m,l)}{2^m}\prod_{p=0}^{l-1}\frac{(a_i-p)(b_j-p)}{N-p}.
+    \label{eq:stirling-moment}
+  \end{equation}
+  Crucially, the right-hand side is completely independent of $n_{ij}$. Substituting~\eqref{eq:stirling-moment} into the four-case expansion of Lemma~3 in \citet{romano2016} collapses the exact variance of $T$ to an $O(R+C)$ closed-form expression in the four marginal moments $\gamma_a=\sum_i a_i(a_i-1)$, $\gamma_{a,2}=\sum_i a_i^2(a_i-1)^2$, $\gamma_b=\sum_j b_j(b_j-1)$, and $\gamma_{b,2}=\sum_j b_j^2(b_j-1)^2$ (for $N\ge 4$ and no cluster larger than $N-2$; see \citealp[Eq.~20]{klede2023}). Thus the dominant cost of $\mathrm{SMI}_2$ drops from $O(N^3 C\max\{R,C\})$ to \textbf{$O(RC)$}—entirely independent of~$N$ once the contingency table is formed. Mapping $\mathrm{SMI}_2$ through the standard normal CDF gives $\Phi(\mathrm{SMI}_2) = \frac{1}{2}\bigl(1+\mathrm{erf}(\mathrm{SMI}_2/\sqrt{2})\bigr)\approx\mathrm{PMI}_2$, which is ultra-fast (though it does not strictly retain the exact theoretical guarantees).
+  \item \emph{Monte Carlo $\mathrm{PMI}_q$ with tunable error.} For $q\neq 2$ or when provable Type~II unbiasedness and monotonicity are required up to tolerance $a$, \citet{klede2023} uniformly sample contingency tables with fixed marginals $(a,b)$ using the algorithms of \citet{boyett1979} and \citet{patefield1981}. Because $N_{\mathrm{samples}}\le a^{-2}/4$ suffices for standard error $a=\sqrt{\mathrm{PMI}_q(1-\mathrm{PMI}_q)/N_{\mathrm{samples}}}$, the total runtime scales as \textbf{$O\bigl(\min(N, RC\ln N)/a^2\bigr)$}.
+\end{enumerate}
+
+% =====================================================================
+\subsection{Contingency-Table Encoding and Reduced Mutual Information: Newman et al.\ (2020)}
+\label{sec:newman}
+
+\subsubsection{Problem Identified}
+Whereas the permutation-based frameworks in Sections~\ref{sec:vinh}--\ref{sec:klede} refine statistical null models, \citet{newman2020} diagnose a foundational flaw directly inside the classical definition of mutual information $I(U;V)=H(V)-H(V\mid U)$. Consider two degenerate partitions $U$ compared against a non-trivial ground truth $V$ with $C>1$ clusters:
+\begin{itemize}
+  \item \emph{Single-cluster limit ($R=1$).} Every object shares one label, so $P(U_1)=1$ and $P(U_1,V_j)=P(V_j)$. Standard MI gives $I(U;V)=0$, as expected.
+  \item \emph{Singleton-cluster limit ($R=N$).} Every object receives a unique label ($a_i=1$, $n_{ij}\in\{0,1\}$). Clearly $U$ provides zero grouping information about $V$, yet standard MI evaluates to
+  \begin{equation}
+    I(U;V) = \frac{1}{N}\sum_{ij} n_{ij}\ln\frac{N\,n_{ij}}{a_i b_j}
+    = -\sum_{j=1}^C \frac{b_j}{N}\ln\frac{b_j}{N} = H(V),
+    \label{eq:mi-singleton}
+  \end{equation}
+  attaining its \emph{maximum} possible value instead of zero.
+\end{itemize}
+The root cause is that $H(V\mid U)$ neglects the information required to transmit the \emph{label mapping}—i.e., the contingency table $\mathcal{M}$—between $U$ and~$V$.
+
+\subsubsection{Theoretical Formulation and Derivations}
+\citet{newman2020} frame clustering comparison as an exact Shannon communication game: \emph{Alice} knows both partitions $U$ and $V$, while \emph{Bob} knows only $U$. How many nats per object must Alice transmit to specify $V$ exactly? Consider a hierarchy of progressively tighter encodings:
+\begin{itemize}
+  \item \emph{Naive encoding ($H_1$).} Ignoring $U$ and cluster sizes, Alice sends one of $C^N$ label sequences at cost $H_1 = \frac{1}{N}\lceil N\ln C\rceil = \ln C + O(1/N)$.
+  \item \emph{Two-part encoding ($H_2$).} Ignoring $U$, Alice first sends the $C$ positive cluster sizes $b$ (choosing among $\binom{N-1}{C-1}$ compositions), then specifies one of the $N!/\prod_j b_j!$ compatible labelings:
+  \begin{equation}
+    H_2 = \frac{1}{N}\!\left[\ln\binom{N-1}{C-1} + \ln\frac{N!}{\prod_{j=1}^C b_j!}\right]
+    = H(V) + O\!\left(\frac{C\ln N}{N}\right).
+    \label{eq:h2}
+  \end{equation}
+  \item \emph{Row-constrained table encoding ($H_3$; \citealp{dom2002}).} Using $U$ (hence $a$), Alice sends $\mathcal{M}$ with fixed row sums ($\prod_i\binom{a_i+C-1}{C-1}$ tables), then sends $V$ given $\mathcal{M}$:
+  \[
+    H_3 = \frac{1}{N}\sum_{i=1}^R\!\left[\ln\binom{a_i+C-1}{C-1} + \ln\frac{a_i!}{\prod_{j=1}^C n_{ij}!}\right]
+    \approx H(V\mid U) + \frac{1}{N}\sum_{i=1}^R\ln\binom{a_i+C-1}{C-1}.
+  \]
+  While improving on $H(V\mid U)$, $H_3$ still fails at $R=N$ (giving $H_3=\ln C$ instead of $H(V)$) because it ignores the column-sum constraint~$b$.
+  \item \emph{Three-part encoding ($H_4$; \citealp{newman2020}).} Alice sends: (1)~the column sizes $b$ ($\ln\binom{N-1}{C-1}$ nats); (2)~the contingency table $\mathcal{M}$ chosen from the exact count $\Omega(a,b)$ of $R\times C$ non-negative integer matrices with row sums $a$ and column sums $b$ ($\ln\Omega(a,b)$ nats); and (3)~the specific labeling $V$ compatible with $\mathcal{M}$ ($\sum_i\ln\frac{a_i!}{\prod_j n_{ij}!}$ nats):
+  \begin{equation}
+    H_4 = \frac{1}{N}\!\left[\ln\binom{N-1}{C-1} + \ln\Omega(a,b) + \sum_{i=1}^R \ln\frac{a_i!}{\prod_{j=1}^C n_{ij}!}\right].
+    \label{eq:h4}
+  \end{equation}
+\end{itemize}
+Because constraining both row and column sums never increases the number of valid tables, $H_4\le H_3$, making $H_4$ the tightest domain-agnostic upper bound in the hierarchy.
+
+Subtracting $H_4$ from $H_2$ measures the \emph{exact} per-object information Alice saves by exploiting Bob's knowledge of $U$. Remarkably, the $\ln\binom{N-1}{C-1}$ term cancels identically, yielding the manifestly symmetric \emph{reduced mutual information} (RMI):
+\begin{equation}
+  M(U;V) \triangleq H_2 - H_4
+  = \frac{1}{N}\!\left[\ln\frac{N!\prod_{ij} n_{ij}!}{\prod_i a_i!\prod_j b_j!} - \ln\Omega(a,b)\right]
+  \approx I(U;V) - \frac{1}{N}\ln\Omega(a,b),
+  \label{eq:rmi}
+\end{equation}
+where the approximation applies Stirling's formula $\ln k! = k\ln k - k + O(\ln k)$ to the first term. A normalized variant \citep[analogous to][]{danon2005} achieving $M_{\mathrm{norm}}(U;U)=1$ is
+\begin{equation}
+  M_{\mathrm{norm}}(U;V) = \frac{2\,\ln\frac{N!\prod_{ij} n_{ij}!}{\prod_i a_i!\prod_j b_j!} - 2\ln\Omega(a,b)}{\ln\frac{N!}{\prod_i a_i!} + \ln\frac{N!}{\prod_j b_j!} - \ln\Omega(a,a) - \ln\Omega(b,b)}.
+  \label{eq:rmi-norm}
+\end{equation}
+Figure~\ref{fig:coding}(a) illustrates the exact cancellation structure. Checking the two degenerate limits immediately confirms the fix: for $R=1$, only one table exists ($\Omega(a,b)=1$), so $\ln\Omega=0$ and $M=0$; for $R=N$, every matrix with one $1$ per row and column sums $b$ is valid, so $\Omega(a,b)=N!/\prod_j b_j!$, which cancels the first term in~\eqref{eq:rmi} \emph{exactly} to yield $M=0$. Moreover, $M$ can legitimately be negative whenever $H_2 < H_4$—meaning sending $\mathcal{M}$ costs more than any compression gained from~$U$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig_coding_scheme.pdf}
+  \caption{Coding-theoretic view of clustering comparison \citep{newman2020}. (a)~Comparison of two-part ($H_2$) and three-part ($H_4$) Alice--Bob transmission lengths; the $\ln\binom{N-1}{C-1}$ term cancels identically, isolating the contingency-table cost $\frac{1}{N}\ln\Omega(a,b)$ omitted by standard MI. (b)~Exact hypergeometric table coding cost $\mathbb{E}[I(U;V)]$ (AMI) versus uniform table cost $\frac{1}{N}\ln\Omega(a,b)$ (RMI, symmetrized Diaconis--Efron~\eqref{eq:diaconis-efron}) for balanced $N=100$ partitions with $R=C=K$. By maximum entropy, $\frac{1}{N}\ln\Omega(a,b)\ge\mathbb{E}[I(U;V)]$, producing a negative random baseline $\mathbb{E}[M]<0$.}
+  \label{fig:coding}
+\end{figure}
+
+\subsubsection{Implications and Reinterpretation of AMI}
+The sharpest conceptual contribution of \citet{newman2020} is to cast the chance-correction term of \citet{vinh2010} into the exact same coding language. If all partitions $V$ with marginals $b$ are equally likely, the number of labelings producing a given contingency table $T$ is $\prod_i a_i!/\prod_{ij}n_{ij}!$, so the probability of observing table $T$ is the multivariate hypergeometric law
+\begin{equation}
+  Q_T = \frac{\prod_i a_i!\,\prod_j b_j!}{N!\,\prod_{ij} n_{ij}!}.
+  \label{eq:qt}
+\end{equation}
+By Shannon's source coding theorem, encoding table $T$ with a code optimized for $Q_T$ requires $-\ln Q_T = \ln\frac{N!\prod_{ij}n_{ij}!}{\prod_i a_i!\prod_j b_j!} \approx N\,I(U;V)$ nats. Averaging over $Q_T$ gives the exact per-object table code length:
+\begin{equation}
+  -\frac{1}{N}\sum_T Q_T \ln Q_T = \mathbb{E}[I(U;V)].
+  \label{eq:ami-as-coding}
+\end{equation}
+Thus AMI and RMI \emph{subtract the same kind of quantity}—the cost of transmitting the contingency table—but under \textbf{two opposite priors} over the space of valid tables:
+\begin{itemize}
+  \item \emph{AMI assumes uniform partitions} $\implies$ the strongly non-uniform hypergeometric table prior $Q_T$, which concentrates nearly all probability mass on nearly uniform (uncorrelated) tables. \citet{newman2020} argue that because clustering comparison is primarily applied to \emph{correlated} partitions (strongly concentrated tables), $Q_T$ systematically misprices the table cost—by a factor as large as $O(N/\ln N)$ in extreme regimes.
+  \item \emph{RMI assumes uniform contingency tables} $\implies$ the maximum-entropy prior $1/\Omega(a,b)$, which makes no prior assumption about the correlation structure of $T$ and provides the tightest universal coding bound without domain knowledge.
+  \item \emph{The converse trade-off.} By Gibbs' inequality (maximum entropy), $\ln\Omega(a,b) \ge -\sum_T Q_T\ln Q_T = N\,\mathbb{E}[I(U;V)]$ (Figure~\ref{fig:coding}(b)). Consequently, RMI sacrifices the exact zero baseline and Type~I/II unbiasedness of permutation-adjusted measures: under independent random partitions, $\mathbb{E}[M] < 0$.
+\end{itemize}
+
+\subsubsection{Algorithmic and Asymptotic Improvements}
+Because $\Omega(a,b)$ has no general closed-form expression, \citet{newman2020} rely on two analytic asymptotics:
+{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\begin{itemize}
+  \setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \emph{Sparse limit ($R,C\sim N$).} When most entries are $0$ or $1$, \citet{bekessy1972} yield
+  \[
+    \ln\Omega(a,b) \simeq \ln\frac{N!}{\prod_i a_i!\prod_j b_j!} + \frac{2}{N^2}\sum_i\binom{a_i}{2}\sum_j\binom{b_j}{2},
+    \quad
+    M \simeq \frac{1}{N}\sum_{ij}\ln n_{ij}! - \frac{2}{N^3}\sum_i\binom{a_i}{2}\sum_j\binom{b_j}{2}.
+  \]
+  \item \emph{Dense limit ($R,C\ll N$).} In the typical clustering regime, a symmetrized version of the \citet{diaconis1985} approximation gives
+  \begin{align}
+    \ln\Omega(a,b) &\simeq (R-1)(C-1)\ln\!\bigl(N + \tfrac{1}{2}RC\bigr)
+    + \tfrac{1}{2}(R+\nu-2)\sum_{j=1}^C\ln y_j
+    + \tfrac{1}{2}(C+\mu-2)\sum_{i=1}^R\ln x_i \nonumber\\
+    &\quad + \tfrac{1}{2}\ln\frac{\Gamma(\mu R)\Gamma(\nu C)}{[\Gamma(\nu)\Gamma(R)]^C[\Gamma(\mu)\Gamma(C)]^R},
+    \label{eq:diaconis-efron}
+  \end{align}
+  where $w = N/(N+\tfrac{1}{2}RC)$, $x_i = (1-w)/R + w a_i/N$, $y_j = (1-w)/C + w b_j/N$, $\mu = (R+1)/\bigl(R\sum_{j}y_j^2\bigr) - 1/R$, and $\nu = (C+1)/\bigl(C\sum_{i}x_i^2\bigr) - 1/C$ (correcting the subscript typo in arXiv Eq.~32).
+\end{itemize}}
+Equation~\eqref{eq:diaconis-efron} runs in \textbf{$O(RC)$} time from the contingency table ($O(N)$ from raw label vectors), matching the complexity of standard MI. Its leading term establishes the asymptotic scaling $\frac{1}{N}\ln\Omega(a,b) = O\bigl((RC\ln N)/N\bigr)$; hence, although the table cost vanishes for fixed $R,C$ as $N\to\infty$, it remains non-negligible whenever $N$ is modest (tens to hundreds) or when cluster counts grow as $R,C = \Omega(\sqrt{N})$.
+
+% =====================================================================
+\subsection{Comparative Synthesis}
+\label{sec:theory-synth}
+
+Table~\ref{tab:synthesis} consolidates all four theoretical frameworks; no single measure satisfies every axiom:
+\begin{itemize}
+  \setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \emph{Metricity versus chance correction.} As shown by \citet{vinh2010}, exact zero-baseline adjustment breaks the triangle inequality; only unadjusted distances (VI, NVI, NID) are true metrics, which remain appropriate when $N/(RC)$ is very large.
+  \item \emph{Ranking unbiasedness and monotonicity versus unbalanced sensitivity.} Within the permutation-null chance-correction frameworks (\citealp{vinh2010,romano2016,klede2023}), \citet{klede2023} resolve both the Type~II bias of $\mathrm{AMI}_q$ and the non-monotonicity and $O(N^3 C\max\{R,C\})$ bottleneck of $\mathrm{SMI}_q$ via $\mathrm{PMI}_2$. Yet the monotonicity theorem forces $q\ge 2$, creating a genuine tension with \citet{romano2016}'s finding that $q\to 1$ ($\mathrm{AMI}_1$) better protects small-cluster purity when the reference partition is highly unbalanced.
+  \item \emph{Null-model calibration versus worst-case compression.} Across the permutation-null and coding-theoretic paradigms, \citet{newman2020} reveal that subtracting the expected MI (AMI) corresponds to coding the contingency table under the hypergeometric prior $Q_T$, whereas RMI codes under the uniform maximum-entropy prior $1/\Omega(a,b)$. Choosing between them reflects whether the application prioritizes zero-baseline statistical calibration against independent partitions (Sections~\ref{sec:vinh}--\ref{sec:klede}) or universal compression validity across correlated and degenerate partitions (Section~\ref{sec:newman}).
+\end{itemize}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Synthesis of the four clustering comparison frameworks analyzed in Sections~\ref{sec:vinh}--\ref{sec:newman}. Complexities assume the contingency table is already formed unless noted.}
+  \label{tab:synthesis}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.04}
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{1.50cm}>{\raggedright\arraybackslash}Xcccc>{\raggedright\arraybackslash}p{4.05cm}@{}}
+    \toprule
+    Work & Measures & Principle / Table Prior & Metric & I & II & Mono. & Complexity \\
+    \midrule
+    \citet{vinh2010} & NID, AMI & Entropy bounds; perm.\ null $Q_T$ & NID$\checkmark$ & $\checkmark$ & $\times$ & $\checkmark^\ast$ & $O(N\min\{R,C\})$ (AMI) \\
+    \citet{romano2016} & $\mathrm{AMI}_q$, $\mathrm{SMI}_q$ & Tsallis $q$-entropy; null $Q_T$, variance std. & $\times$ & $\checkmark$ & $\circ$ & $\mathrm{AMI}_q\checkmark$, $\mathrm{SMI}_q\times$ & $O(N\max\{R,C\})$ ($\mathrm{AMI}_q$);\newline $O(N^3 C\max\{R,C\})$ ($\mathrm{SMI}_q$) \\
+    \citet{klede2023} & $\mathrm{PMI}_2$, $\Phi(\mathrm{SMI}_2)$ & Exact permutation $p$-value ($q\ge 2$) & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ ($q\ge 2$) & $O(RC)$ ($\mathrm{SMI}_2$);\newline $O(\min(N,RC\ln N)/a^2)$ (MC) \\
+    \citet{newman2020} & RMI ($M$), $M_{\mathrm{norm}}$ & 3-part Shannon code; uniform prior $1/\Omega(a,b)$ & $\times$ & $\times$ & $\times$ & ---$^\dagger$ & $O(RC)$ (DE approx.);\newline $O(N)$ from labels \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{2pt}
+  {\scriptsize Notes: ``I'', ``II'', ``Mono.'' = Type~I/II unbiasedness and monotonicity. $^\ast$\citet{gosgens2021}/\citet{klede2023} prove monotonicity for $\mathrm{AMI}_{\mathrm{sum}}$ ($\mathrm{AMI}_1$) and $\mathrm{ARI}$ ($\mathrm{AMI}_2$). $\mathrm{SMI}_q$ is approx.\ Type~II unbiased ($\circ$); RMI has $\mathbb{E}[M]<0$ under independence. $^\dagger$Monotonicity is unproved for approx.\ RMI, though $M=0$ for $R=1$ and $R=N$.}
+\end{table}
