@@ -3,9 +3,11 @@
 \section{Working hours and the stability of annual clusterings}
 \label{sec:ext}
 
-\citet{vinh2010} demonstrate that the expected similarity between random clusterings can increase with the number of clusters, raising concerns about the interpretation of unadjusted measures. Building on our reproduction of their synthetic experiments, we extend the analysis to real-world data on working hours across economies. We investigate how the choice of comparison measure affects the assessment of temporal stability and whether economies with similar working-hour profiles remain grouped together over time.
+In the leukemia experiment (Section~\ref{sec:repro-consensus}), we repeatedly clustered the same 38 samples using different subsets of genes. The highest mean agreement occurred at 20 clusters under NMI and at three under AMI. We now compare clusterings of the same economies across years. Here the observations themselves can change. Economies may work fewer hours and still remain grouped together, or change clusters with little change in their own hours.
 
-Specifically, we address three research questions:
+We keep the normalization rule fixed when comparing NMI and AMI. The adjusted Rand index (ARI) provides a separate check based on whether pairs of economies stay together or apart.
+
+Our analysis addresses the following questions.
 
 \begingroup
 \raggedright
@@ -36,17 +38,16 @@ For each pair of years, we matched economies by name and compared the two partit
 \subsection{Chance Correction in Real-World Clustering}
 \label{sec:ext-chance}
 
-In our reproduction of \citet{vinh2010}, we compared a fixed partition of 100 objects into ten groups with 10,000 random partitions into 20 groups. Mean normalized mutual information (NMI) was 0.297, whereas mean adjusted mutual information (AMI) was $-0.00034$.
+For RQ1, we compared two annual partitions at each $K=2,\ldots,10$. We refit both partitions whenever $K$ changes. In the selection experiments of Section~\ref{sec:repro-klede}, candidates compete against a fixed reference. Here a change in the highest-scoring $K$ tells us how chance correction affects the ranking of annual agreement. It does not test for Type~II bias as defined in~\eqref{eq:type2}.
 
-To address RQ1, we first examined how the random baseline varied with $K$ given the cluster sizes observed in the working-hours data. We then asked whether correcting for chance changed which cluster count showed the greatest agreement across years. For each pair of years, we compared the two annual partitions at the same $K$, varying $K$ from 2 to 10.
-
-For an economy drawn uniformly from a panel, let $U$ and $V$ denote its labels in the two years. Write $I=I(U,V)$ for mutual information in nats and $M=\max\{H(U),H(V)\}$ for the larger marginal entropy. Under the null model, we randomly reassign the second year's labels to economies, preserving both sets of cluster sizes. Following \citet[Eq.~2]{vinh2010}, we compute the expected mutual information $E$ exactly from the hypergeometric distribution of each contingency-table cell. Since $M$ is fixed under permutation, $b=E/M$ is the expected NMI.
+Throughout this application, NMI and AMI denote $\mathrm{NMI}_{\max}$ and $\mathrm{AMI}_{\max}$ from Section~\ref{sec:vinh}. Both use the larger marginal entropy $B=\max\{H(U),H(V)\}$, whereas $\mathrm{AMI}_1$ in Section~\ref{sec:romano} uses the arithmetic mean. For an economy drawn uniformly from the panel, $U$ and $V$ are its cluster labels in the two years. We permute the second year's labels across economies, preserving both sets of cluster sizes. With $I=I(U,V)$ in nats, equations~\eqref{eq:vinh-emi} and~\eqref{eq:vinh-ami} give
 \begin{equation}
-\mathrm{NMI}=\frac{I}{M},\qquad
-\mathrm{AMI}=\frac{I-E}{M-E}=\frac{\mathrm{NMI}-b}{1-b}.
+b=\mathbb{E}[\mathrm{NMI}]=\frac{\mathbb{E}[I]}{B},
+\qquad
+\mathrm{AMI}=\frac{\mathrm{NMI}-b}{1-b}.
 \label{eq:ext-adjustment}
 \end{equation}
-A common $b<1$ preserves the NMI ranking. A reversal requires different baselines. For $N$ economies and $K$ groups in both years, Theorem~7 of \citet{vinh2010} gives $E\leq\log(1+(K-1)^2/(N-1))$. A larger upper bound alone tells us little about the size of $E$. Figure~\ref{fig:ext-chance} uses the observed cluster sizes to compute $b$.
+If all choices of $K$ shared the same baseline $b<1$, this transformation would preserve their ranking. In practice, $b$ depends on the observed cluster sizes. Setting $R=C=K$ in~\eqref{eq:vinh-thm7} gives $\mathbb{E}[I]\leq\ln(1+(K-1)^2/(N-1))$. The bound rises with $K$, but the actual baseline may remain small. We therefore computed $b$ exactly for each year pair and each $K$ using~\eqref{eq:vinh-emi}.
 
 \begin{figure}[htbp]
 \centering
@@ -57,7 +58,7 @@ A common $b<1$ preserves the NMI ranking. A reversal requires different baseline
 
 As Figure~\ref{fig:ext-chance} shows, mean expected NMI rose from 0.0134 to 0.3025 in the early window and from 0.0125 to 0.2784 in the later window as $K$ increased from 2 to 10. Under random permutations, mean AMI remained close to zero at every $K$ in both windows. The largest absolute deviation from zero across the 18 means was 0.00055. Chance correction thus removed the rise in the random baseline as the partitions became finer.
 
-For each pair of years, we identified the value of $K$ that maximized NMI and the value that maximized AMI among the nine candidate cluster counts. The two measures selected different values of $K$ in 3 of 28 year pairs in the early window and 5 of 36 in the later window. In all eight cases, AMI selected a smaller $K$ than NMI (Table~\ref{tab:ext-rank-changes} in Appendix~\ref{app:ext-rank-changes}).
+For each pair of years, we identified the value of $K$ that maximized NMI and the value that maximized AMI among the nine candidate cluster counts. With seed 42, the two measures selected different values of $K$ in 3 of 28 year pairs in the early window and 5 of 36 in the later window. In all eight cases, AMI selected a smaller $K$ than NMI (Table~\ref{tab:ext-rank-changes} in Appendix~\ref{app:ext-rank-changes}).
 
 \input{rank-table}
 
@@ -65,16 +66,14 @@ For 2018 and 2024 (Table~\ref{tab:ext-rank}), NMI was 0.033 higher at $K=10$ tha
 
 We also averaged each score over all year pairs at each $K$ (Figure~\ref{fig:ext-chance}). In 2012--2019, both mean NMI and mean AMI peaked at $K=3$. In 2017--2025, mean NMI peaked at $K=5$ (0.7413), whereas mean AMI peaked at $K=2$ (0.7157), closely followed by $K=3$ (0.7150).
 
-These results show that chance correction can change which cluster count appears most stable over time. In our data, finer partitions sometimes owed their lead under NMI to a higher random baseline. Once we accounted for that baseline, a coarser partition showed greater agreement even though the fitted partitions themselves were unchanged.
-
-\citet{klede2023} show that candidates with equal expected scores can have different probabilities of winning against a fixed reference. In our analysis, both annual partitions varied with $K$, so the ranking reversals do not test for that form of selection bias. The scores measure agreement across years and cannot establish the true number of clusters.
+These results show that chance correction can change which cluster count appears most stable over time. In our data, finer partitions sometimes owed their lead under NMI to a higher random baseline. Once we accounted for that baseline, a coarser partition showed greater agreement even though the fitted partitions themselves were unchanged. The scores measure agreement across years and cannot establish the true number of clusters.
 
 \subsection{Temporal Stability of Working-Hour Profiles}
 \label{sec:ext-temporal}
 
-For RQ2, we used the same reference value, $K=4$, in both windows so that we could compare stability at a common level of detail. Section~\ref{sec:ext-checks} examines other choices of $K$.
+For RQ1, we varied $K$ to compare rankings. For RQ2, choosing each window's highest-scoring $K$ would compare three clusters in the early window with two or five in the later one. We instead compare both windows at $K=4$, the common reference specified in Section~\ref{sec:ext-design}. Section~\ref{sec:ext-checks} repeats the comparison at $K=2,\ldots,10$ on matched samples.
 
-\textbf{Agreement across years.} Higher NMI, AMI and adjusted Rand index (ARI) scores indicate closer agreement between two partitions. With four clusters fitted separately each year, all three measures showed lower average agreement in 2017--2025. Mean AMI fell from 0.766 to 0.626, mean NMI from 0.782 to 0.650 and mean ARI from 0.777 to 0.624.
+\textbf{Agreement across years.} Higher NMI, AMI and ARI scores indicate closer agreement between two partitions. With four clusters fitted separately each year, all three measures showed lower average agreement in 2017--2025. Mean AMI fell from 0.766 to 0.626, mean NMI from 0.782 to 0.650 and mean ARI from 0.777 to 0.624.
 
 \begin{figure}[htbp]
 \centering
@@ -128,15 +127,15 @@ Squaring the changes prevents increases in some occupations from canceling decre
 \label{fig:ext-movement}
 \end{figure}
 
-In both windows, economies that switched groups typically experienced larger changes in hours than those that stayed (Figure~\ref{fig:ext-movement}). Median RMS changes for these two groups were 1.22 and 0.50 hours in the early window and 0.92 and 0.64 hours in the later one. Median distances in the PCA plane followed the same pattern (0.66 versus 0.23 and 0.46 versus 0.33).
+In both windows, economies that switched clusters typically experienced larger changes in hours than those that stayed (Figure~\ref{fig:ext-movement}). Median RMS changes for these two groups were 1.22 and 0.50 hours in the early window and 0.92 and 0.64 hours in the later one. Median distances in the PCA plane followed the same pattern (0.66 versus 0.23 and 0.46 versus 0.33).
 
-Switches became more frequent in the later window even as the median RMS change among switches fell. RMS changes below one hour accounted for 12 of 29 early switches (41.4\%) and 46 of 88 later switches (52.3\%). How could economies change groups when their working hours barely changed?
+Switches became more frequent in the later window even as the median RMS change among switches fell. RMS changes below one hour accounted for 12 of 29 early switches (41.4\%) and 46 of 88 later switches (52.3\%). These small changes prompted us to examine whether the cluster boundaries themselves had moved.
 
 \textbf{Clustering with fixed centers.} When we refit the model each year, changes in other economies' hours can move a cluster boundary past an economy whose own hours barely changed. To assess how much the comparison depended on refitting, we pooled all years within each window, fitted four centers once and assigned each economy in each year to its nearest center. Each window thus had its own fixed set of boundaries.
 
 \input{stability-table}
 
-With annual refitting, the later window showed both lower agreement and more frequent switches. With fixed centers, the gap in mean AMI narrowed from 0.140 to 0.004, and the switch rates were 6.0\% and 5.0\% (Table~\ref{tab:ext-stability}). On these full samples, the comparison suggests that annual refitting contributed to the observed decline in clustering stability. Changes in cluster boundaries can lead to different assignments even when individual working-hour profiles remain largely unchanged.
+With annual refitting, the later window showed both lower agreement and more frequent switches. With fixed centers, the gap in mean AMI narrowed from 0.140 to 0.004, and the switch rates were 6.0\% and 5.0\% (Table~\ref{tab:ext-stability}). On the full samples, the apparent decline in stability thus depended on allowing the cluster boundaries to move each year.
 
 Overall, annual clustering showed lower temporal stability in 2017--2025. Economies switched clusters more often, yet the median RMS change in hours among those that switched was smaller. Fixing the centers nearly eliminated the AMI gap on the full samples. Section~\ref{sec:ext-checks} examines whether this holds for the same economies in both windows. Since cluster boundaries can shift each year, more frequent switches need not imply greater volatility in working hours. Conversely, a widespread decline in working hours need not reduce clustering stability. AMI depends on which economies remain grouped together, regardless of the hours associated with each cluster.
 
@@ -144,7 +143,7 @@ Overall, annual clustering showed lower temporal stability in 2017--2025. Econom
 \subsection{Robustness and Sensitivity Analysis}
 \label{sec:ext-checks}
 
-For RQ3, we tested the robustness of three findings. Did the later window still show lower agreement when we changed the sample or compared years equally far apart? Did fixing the cluster centers still narrow the gap? Would chance correction still change the highest-scoring cluster count under a different clustering algorithm?
+For RQ3, we examined whether the lower agreement in the later window and the effect of fixing cluster centers persisted when we changed the sample, data source, years compared or clustering procedure. We also tested whether chance correction changed the highest-scoring $K$ under Ward's method.
 
 \textbf{Random initialization and sample expansion.} Table~\ref{tab:ext-stability} uses seed 42. Here we repeated the annual $K$-means fits with 21 seeds (42--62). For each fit, we kept the solution with the lowest within-cluster sum of squares from ten starts unless otherwise stated. We averaged AMI over year pairs within each window and then over seeds. The seeds vary the starting centers on the same data, so the spread across seeds measures sensitivity to initialization.
 
@@ -202,9 +201,9 @@ Negative values indicate lower agreement across the 2020 boundary. Giving equal 
 
 With 35 economies, the later window showed higher agreement under both approaches. Fixing the centers increased agreement within each window in every sample, but the gap between windows nearly disappeared only on the full samples.
 
-\textbf{Chance correction across clustering methods.} We revisited RQ1 by comparing the cluster counts that maximized NMI and AMI for each year pair. We retained all tied maxima. For example, Ward's method gave both $K=2$ and $K=3$ the highest score under both measures for 2016 and 2017, so we counted that pair as an agreement.
+\textbf{Chance correction across clustering methods.} We revisited RQ1 by comparing the cluster counts that maximized NMI and AMI for each year pair. We counted a disagreement whenever the sets of maximizing values of $K$ differed, retaining all ties. For example, Ward's method gave both $K=2$ and $K=3$ the highest score under both measures for 2016 and 2017, so we counted that pair as an agreement.
 
-With Ward's method, the two measures disagreed for 11 of 28 early pairs and 17 of 36 later pairs. With annual $K$-means, the number of disagreements ranged from 0 to 9 in the early window and from 2 to 9 in the later window across seeds. The ranking changes observed in Section~\ref{sec:ext-chance} therefore occurred under both algorithms and were more frequent with Ward's method.
+With Ward's method, the two measures disagreed for 11 of 28 early pairs and 17 of 36 later pairs. With annual $K$-means, the number of disagreements ranged from 0 to 9 in the early window and from 2 to 9 in the later window across seeds.
 
-In short, chance correction changed the highest-scoring cluster count under both clustering methods, but more frequently with Ward's method than with $K$-means. For annual $K$-means with four clusters on raw hours, the lower agreement in the later window persisted across random initializations, sample expansion and the data revisions we tested. However, the effect of fixing cluster centers varied with sample membership. Thus, the observed decline in temporal clustering stability was not robust across alternative samples, observation windows and clustering specifications.
+In short, chance correction changed the highest-scoring cluster count under both methods, more often with Ward's method than with $K$-means. The decline in temporal agreement was less robust. It persisted across initializations, sample expansion and the data revisions we tested. However, fixing the centers nearly eliminated the gap on the full samples and widened it for the 46 common economies. On the harmonized panel, the two equal-length periods had almost identical mean AMI. Standardizing the indicators reversed the ordering on the full samples. The conclusion about temporal stability therefore depends on which economies and years we compare and how we fit the clusters.
 

@@ -1,9 +1,9 @@
-Main file: main.tex
-Compile with: latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-Alternatively, zip this report/ directory, upload to Overleaf, and select main.tex.
+Main file: main-v1.1.tex
+Compile with: latexmk -pdf -interaction=nonstopmode -halt-on-error main-v1.1.tex
+For Overleaf, upload main-v1.1.tex, references.bib, sections/ and figures/. Select main-v1.1.tex as the main file.
 
 Structure:
-  main.tex                 Integrated wrapper (Sections 1-5, References, Appendices A-B)
+  main-v1.1.tex            Integrated wrapper (Sections 1-5, References, Appendices A-B)
   references.bib           Merged, deduplicated bibliography (50 entries)
   sections/section1.tex    Section 1: Introduction
   sections/section2.tex    Section 2: Foundations and Extensions of Clustering Comparison
@@ -14,7 +14,3 @@ Structure:
   sections/appendix-b.tex  Appendix B: Cluster Counts Selected by NMI and AMI
   sections/tables/*.tex    Table files included by Section 4
   figures/*                All 19 figure assets referenced across Sections 1-4
-
-Finishing the report:
-  1. Uncomment and fill in the \begin{abstract}...\end{abstract} block in main.tex.
-  2. Add any new citations to references.bib and recompile with latexmk.

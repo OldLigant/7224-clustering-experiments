@@ -5,7 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[margin=23mm,top=23mm,bottom=22mm,headheight=14pt,headsep=13pt,footskip=25pt]{geometry}
 \usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
-\usepackage{graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr,placeins}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr,placeins,needspace}
 \usepackage[round,authoryear]{natbib}
 
 \definecolor{ink}{HTML}{182F42}
@@ -74,21 +74,34 @@
 \begin{document}
 \thispagestyle{plain}
 
-% Compact report header (replace or add Abstract when finalizing)
+% Title and abstract share the first page.
 \begingroup
 \sffamily
-{\color{sea}\small\bfseries MATH7224: Topics in Advanced Probability Theory\hfill Course Project Report}\par\vspace{5pt}
-{\color{ink}\fontsize{20}{24}\selectfont\bfseries Information Theoretic Measures\\for Clusterings Comparison}\par\vspace{6pt}
-{\color{ink}\normalsize
+{\color{sea}\small\bfseries MATH7224: Topics in Advanced Probability Theory\hfill Course Project Report\par}
+\vspace{1.5cm}
+{\color{ink}\fontsize{26}{31}\selectfont\bfseries Information Theoretic Measures\\for Clusterings Comparison\par}
+\vspace{0.65cm}
+{\color{ink}\large
   Jiayu Wen\quad{\small Student ID: 3036514215}\hfill
-  Jiachang Zhang\quad{\small Student ID: 3036512970}}\par
-\vspace{6pt}\hrule height 0.7pt\vspace{12pt}
+  Jiachang Zhang\quad{\small Student ID: 3036512970}\par}
+\vspace{0.55cm}
+{\color{sea}\hrule height 0.7pt}
 \endgroup
 
-% \begin{abstract}
-% Placeholder for the final report abstract.
-% \end{abstract}
+\vspace{1.1cm}
+\begingroup
+{\sffamily\large\bfseries\color{ink}Abstract\par}
+\vspace{4pt}
+\fontsize{11}{15.5}\selectfont
+How much does a high agreement score tell us about two clusterings? We reproduce experiments from four studies that compare partitions using chance correction, variance standardization, permutation ranks and the cost of encoding a contingency table. Exact enumeration shows that two random candidates with the same mean permutation rank can have unequal chances of winning. For the Tsallis family with $q\geq 1$, we prove that a perfect split or merge cannot lower the permutation rank and give an example where the rank stays unchanged. We then group economies by 11 working-hour indicators using annual $K$-means fits. Replacing normalized mutual information with adjusted mutual information (AMI) changed the highest-scoring cluster count in 3 of 28 year pairs in 2012--2019 and 5 of 36 in 2017--2025. All eight changes favored fewer clusters. With four clusters, mean AMI fell from 0.766 to 0.626 in the main analysis. Averaging over 21 seeds for 46 common economies, we found nearly identical agreement in 2014--2019 and 2020--2025 (0.681 and 0.680). The evidence for a decline in stability thus depended on the sample and years compared.
+\par\vspace{12pt}
+\fontsize{11}{13}\selectfont\raggedright
+\settowidth{\hangindent}{\textbf{Keywords:}\enspace}%
+\hangafter=1
+\noindent\textbf{Keywords:}\enspace clustering comparison, mutual information, adjustment for chance, \mbox{selection bias}, \mbox{temporal stability}, \mbox{working hours}.\par
+\endgroup
 
+\clearpage
 \input{section1}
 \input{section2}
 \begingroup
@@ -101,6 +114,7 @@
 \input{section4}
 \FloatBarrier
 \input{section5}
+\clearpage
 
 \begingroup
 \small
@@ -108,11 +122,13 @@
 \bibliography{references}
 \endgroup
 
+\clearpage
 \appendix
 \titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{16}{19}\selectfont}{Appendix~\thesection}{.75em}{}
 \titleformat{\subsubsection}{\sffamily\bfseries\color{ink}}{\thesubsubsection}{.7em}{}
 \titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
 \input{appendix-a}
+\clearpage
 \input{appendix-b}
 
 \end{document}

@@ -20,9 +20,7 @@ See the `README.md` inside each directory for details.
 
 ## Integrated Report (`report/`)
 
-[`report/`](report/) contains the modular LaTeX draft integrating **Sections 1–4** (Introduction, Theoretical Foundations & Extensions, Experimental Reproductions, and the Working-Hours Empirical Extension), unified references, and Appendices A–B, along with the compiled PDF ([`report/main.pdf`](report/main.pdf)).
-
-See [`report/BUILD.txt`](report/BUILD.txt) for compilation instructions and placeholders for adding the Abstract and Section 5 (Discussion and Conclusion).
+The current report (Sections 1–5, references and Appendices A–B) is available as [main-v1.1.pdf](report/main-v1.1.pdf). Edit [main-v1.1.tex](report/main-v1.1.tex) and the files in [sections/](report/sections/). See [BUILD.txt](report/BUILD.txt) for compilation instructions.
 
 ## Running
 

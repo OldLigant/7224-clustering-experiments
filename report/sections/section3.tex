@@ -4,14 +4,14 @@
 \section{Experimental Reproductions and Empirical Verification}
 \label{sec:repro}
 
-This section reports concise, end-to-end reproductions of the core synthetic and real-world experiments across \citet{vinh2010}, \citet{romano2016}, \citet{klede2023}, and \citet{newman2020}, linking the theoretical properties developed in Section~2 to the empirical working-hours extension in Section~4. All implementations are written in Python~3.13 using \texttt{numpy}, \texttt{scipy}, \texttt{scikit-learn} \citep{pedregosa2011}, and \texttt{numba}-accelerated kernels, with fixed random seeds and automated unit checks. Across all four suites, our exact hypergeometric $\mathrm{AMI}$, $\mathrm{ARI}$, and finite-sample table quantities match \texttt{scikit-learn} or exhaustive enumeration to within $10^{-12}$. Following each paper's convention, Sections~\ref{sec:repro-vinh}--\ref{sec:repro-klede} report entropies in natural logarithms (nats), whereas Section~\ref{sec:repro-newman} uses base-2 logarithms (bits).
+This section reports concise, end-to-end reproductions of the core synthetic and real-world experiments across \citet{vinh2010}, \citet{romano2016}, \citet{klede2023}, and \citet{newman2020}, linking the theoretical properties developed in Section~2 to the empirical working-hours extension in Section~4. The implementations are written in Python~3.13 using \texttt{numpy}, \texttt{scipy}, \texttt{scikit-learn} \citep{pedregosa2011}, and \texttt{numba}-accelerated kernels, with fixed random seeds and automated unit checks. Across all four suites, our exact hypergeometric $\mathrm{AMI}$, $\mathrm{ARI}$, and finite-sample table quantities match \texttt{scikit-learn} or exhaustive enumeration to within $10^{-12}$. Following each paper's convention, Sections~\ref{sec:repro-vinh}--\ref{sec:repro-klede} report entropies in natural logarithms (nats), whereas Section~\ref{sec:repro-newman} uses base-2 logarithms (bits).
 
 % =====================================================================
 \subsection{Chance Correction and Microarray Consensus: Vinh et al.\ (2010)}
 \label{sec:repro-vinh}
 
 \subsubsection{Random Baselines and Theorem~7 Upper Bounds}
-We reproduced Examples~1 and~2 of \citet[Figs.~1--2]{vinh2010} by sampling partitions with exactly $K$ non-empty clusters. For $N=100$ items compared against a fixed reference with $K_{\mathrm{true}}=10$ ($10{,}000$ trials per~$K$), every unadjusted measure drifts monotonically with $K$: at $K=20$, mean $\mathrm{MI}=0.8618$, $\mathrm{NMI}_{\max}=0.2970$, normalized $\mathrm{VI}=d_{\mathrm{joint}}=0.7992$, and $\mathrm{RI}=0.8599$ (Figure~\ref{fig:vinh-baselines}). Notably, this $\mathrm{NMI}_{\max}=0.2970$ baseline—and the corresponding chance-corrected $\mathrm{AMI}_{\max}=-0.0003$ and $\mathrm{ARI}=-0.0002$—directly provide the benchmark cited in Section~4. In the pairwise setting ($N=100$, $200$ clusterings yielding $19{,}900$ pairs), the drift intensifies ($\mathrm{MI}=1.3603$, $\mathrm{NMI}_{\max}=0.4662$, $\mathrm{RI}=0.9057$ at $K=20$). Across all four panels ($N\in\{100,1000\}$, reference and pairwise), adjusted means stay tightly centered at zero, with $\max|\overline{\mathrm{AMI}}_{\max}|\le 0.00050$ and $\max|\overline{\mathrm{ARI}}|\le 0.00029$.
+We reproduced Examples~1 and~2 of \citet[Figs.~1--2]{vinh2010} by sampling partitions with exactly $K$ non-empty clusters. For $N=100$ items compared against a fixed reference with $K_{\mathrm{true}}=10$ ($10{,}000$ trials per~$K$), every unadjusted measure drifts monotonically with $K$: at $K=20$, mean $\mathrm{MI}=0.8618$, $\mathrm{NMI}_{\max}=0.2970$, normalized $\mathrm{VI}=d_{\mathrm{joint}}=0.7992$, and $\mathrm{RI}=0.8599$ (Figure~\ref{fig:vinh-baselines}). The corresponding means after adjustment were $\mathrm{AMI}_{\max}=-0.0003$ and $\mathrm{ARI}=-0.0002$. In the pairwise setting ($N=100$, $200$ clusterings yielding $19{,}900$ pairs), the drift intensifies ($\mathrm{MI}=1.3603$, $\mathrm{NMI}_{\max}=0.4662$, $\mathrm{RI}=0.9057$ at $K=20$). Across all four panels ($N\in\{100,1000\}$, reference and pairwise), adjusted means stay tightly centered at zero, with $\max|\overline{\mathrm{AMI}}_{\max}|\approx 0.00050$ and $\max|\overline{\mathrm{ARI}}|\le 0.00029$.
 
 \begin{figure}[htbp]
   \centering
@@ -20,30 +20,33 @@ We reproduced Examples~1 and~2 of \citet[Figs.~1--2]{vinh2010} by sampling parti
   \label{fig:vinh-baselines}
 \end{figure}
 
-Using memoized log-space hypergeometric sums, our exact $\mathbb{E}\{I\}$ and Theorem~7 bounds reproduce all five numerical values in \citet[Sec.~4.2]{vinh2010} to four decimal places for the skewed $R=C=10$ configuration: at $N=100$ ($N/K=10$), $\mathbb{E}\{I\}=0.4618$ with tight/simple bounds $0.5584/0.5978$ (relative to $\ln 10\approx 2.3026$); at $N=1000$ ($N/K=100$), $\mathbb{E}\{I\}=0.0422$ with bounds $0.0764/0.0780$. Similarly, on balanced Leukemia dimensions ($N=38$, $R=C=K$), the simple bound grows from $0.0267$ at $K=2$ to $1.1598$ at $K=10$, matching the paper's $0.03\to 1.16$ warning.
+Using memoized log-space hypergeometric sums, our exact $\mathbb{E}[I]$ and Theorem~7 bounds reproduce all five numerical values in \citet[Sec.~4.2]{vinh2010} to four decimal places for the skewed $R=C=10$ configuration: at $N=100$ ($N/K=10$), $\mathbb{E}[I]=0.4618$ with tight/simple bounds $0.5584/0.5978$ (relative to $\ln 10\approx 2.3026$); at $N=1000$ ($N/K=100$), $\mathbb{E}[I]=0.0422$ with bounds $0.0764/0.0780$. For the leukemia sample size ($N=38$, $R=C=K$), the simple bound grows from $0.0267$ at $K=2$ to $1.1598$ at $K=10$, matching the paper's $0.03\to 1.16$ warning.
 
 \subsubsection{Synthetic and Real Microarray Consensus Index}
-Following \citet[Sec.~4.3]{vinh2010}, we evaluated the Consensus Index (CI) across $K=2,\dots,20$ using $B=100$ random projections onto $80\%$ of genes and random-initialization $K$-means ($\texttt{n\_init}=5$, averaged over $\binom{100}{2}=4{,}950$ pairs). On the four synthetic benchmarks of \citet{monti2003} (\texttt{Gaussian3}, \texttt{Gaussian5}, \texttt{Simulated4}, \texttt{Simulated6}), both $\mathrm{AMI}_{\max}$ and $\mathrm{ARI}$ achieve sharp global peaks at the exact $K_{\mathrm{true}}$ (Table~\ref{tab:vinh-ci}).
+\label{sec:repro-consensus}
+Following \citet[Sec.~4.3]{vinh2010}, we evaluated the Consensus Index (CI) across $K=2,\dots,20$ by averaging agreement over $\binom{100}{2}=4{,}950$ pairs of partitions. Each of the $B=100$ fits at a given $K$ used a random subset of $80\%$ of the features (rounded to the nearest integer) and five random starts for $K$-means. On the four synthetic benchmarks of \citet{monti2003} (\texttt{Gaussian3}, \texttt{Gaussian5}, \texttt{Simulated4}, \texttt{Simulated6}), both $\mathrm{AMI}_{\max}$ and $\mathrm{ARI}$ achieve sharp global peaks at the exact $K_{\mathrm{true}}$ (Table~\ref{tab:vinh-ci}).
 
-For the real microarray test (\citealp[Fig.~3e]{vinh2010}), we used the ALL/AML Leukemia data of \citet{golub1999} (training cohort $N=38$: $27$ ALL / $11$ AML; combined with the independent test cohort $N=72$: $47$ ALL / $25$ AML). Standard Golub--Monti filtering (clipping to $[100,16000]$, retaining genes with $\max/\min>5$ and $\max-\min>500$, selecting the top $999$ genes by standard deviation, then $\log_2$-transforming and gene-wise $z$-scoring) reduces $7{,}129$ probes to $3{,}051\to 999$ on $N=38$ and $3{,}571\to 999$ on $N=72$. As Table~\ref{tab:vinh-ci} and Figure~\ref{fig:vinh-leukemia} show, chance inflation pushes every unadjusted measure ($\mathrm{MI}$, $\mathrm{NMI}_{\max}$, $\mathrm{RI}$, $\mathrm{VI}$) to $K^*=20$ on $N=38$, whereas $\mathrm{AMI}_{\max}$ and $\mathrm{ARI}$ recover $K^*=3$ (corresponding to ALL-B, ALL-T, and AML). This peak persists without $\log_2$/$z$-score scaling ($K^*=3$ for both metrics at $B=50$, $K=2,\dots,10$). Evaluated externally against the binary \texttt{actual.csv} labels (ALL vs.\ AML), all normalized/adjusted metrics peak at $K^*=2$ on $N=38$ ($\mathrm{AMI}_{\max}=0.5033$, $\mathrm{ARI}=0.5262$) and at $K^*=3$ on $N=72$ ($\mathrm{AMI}_{\max}=0.3885$, $\mathrm{ARI}=0.4073$), reflecting the strong three-subtype transcriptional structure.
+For the real microarray test (\citealp[Fig.~3e]{vinh2010}), we used the ALL/AML Leukemia data of \citet{golub1999} (training cohort $N=38$: $27$ ALL / $11$ AML; combined with the independent test cohort $N=72$: $47$ ALL / $25$ AML). Standard Golub--Monti filtering (clipping to $[100,16000]$, retaining genes with $\max/\min>5$ and $\max-\min>500$, selecting the top $999$ genes by standard deviation, then $\log_2$-transforming and gene-wise $z$-scoring) reduces $7{,}129$ probes to $3{,}051\to 999$ on $N=38$ and $3{,}571\to 999$ on $N=72$. For the 38 training samples, mean $\mathrm{NMI}_{\max}$ and RI peaked at $K=20$, the largest value tested. Mean $\mathrm{AMI}_{\max}$ and ARI peaked at $K=3$ (Table~\ref{tab:vinh-ci}, Figure~\ref{fig:vinh-leukemia}). Both adjusted scores still peaked at three without the log transformation and standardization ($B=50$, $K=2,\dots,10$).
+
+The three groups of interest are ALL-B, ALL-T and AML. The external labels distinguish only ALL from AML. Against these binary labels, $\mathrm{AMI}_{\max}$ and ARI peaked at $K=2$ in the training cohort (0.5033 and 0.5262) and at $K=3$ in the combined cohort (0.3885 and 0.4073). Agreement across gene subsets and agreement with a diagnosis thus answer different questions.
 
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Consensus Index (CI) peaks $K^*$ (and peak score) across \citet{monti2003} synthetic benchmarks and the real \citet{golub1999} ALL/AML Leukemia cohorts ($B=100$ perturbations, $K=2,\dots,20$).}
+  \caption{Consensus Index (CI) peaks $K^*$ (and peak score) across \citet{monti2003} synthetic benchmarks and the real \citet{golub1999} ALL/AML Leukemia cohorts ($B=100$, $K=2,\dots,20$, except the final row with $B=50$, $K=2,\dots,10$). $K_{\mathrm{ref}}$ gives the simulated group count or the two diagnostic classes and three leukemia subtypes used for comparison.}
   \label{tab:vinh-ci}
   \begin{tabular}{@{}lccccccc@{}}
     \toprule
-    Dataset & $(N, P)$ & $K_{\mathrm{true}}$ & $K^*_{\mathrm{AMI}_{\max}}$ & $K^*_{\mathrm{ARI}}$ & $K^*_{\mathrm{NMI}_{\max}}$ & $K^*_{\mathrm{RI}}$ & $K^*_{\mathrm{VI}}$ (min) \\
+    Dataset & $(N, P)$ & $K_{\mathrm{ref}}$ & $K^*_{\mathrm{AMI}_{\max}}$ & $K^*_{\mathrm{ARI}}$ & $K^*_{\mathrm{NMI}_{\max}}$ & $K^*_{\mathrm{RI}}$ & $K^*_{\mathrm{VI}}$ (min) \\
     \midrule
     \texttt{Gaussian3}   & $(60,600)$  & 3 & \textbf{3} (1.000) & \textbf{3} (1.000) & 3 (1.000)  & 3 (1.000)  & 3 (0.000) \\
     \texttt{Gaussian5}   & $(500,2)$   & 5 & \textbf{5} (1.000) & \textbf{5} (1.000) & 5 (1.000)  & 5 (1.000)  & 5 (0.000) \\
     \texttt{Simulated4}  & $(40,600)$  & 4 & \textbf{4} (0.934) & \textbf{4} (0.924) & 4 (0.940)  & 4 (0.969)  & 4 (0.086) \\
     \texttt{Simulated6}  & $(60,600)$  & 6 & \textbf{6} (0.908) & \textbf{6} (0.874) & 6 (0.921)  & 7 (0.963)  & 6 (0.118) \\
     \midrule
-    \texttt{Leukemia\_38} (Fig.~3e)      & $(38,999)$ & 3 & \textbf{3} (0.616) & \textbf{3} (0.577) & 20 (0.842) & 20 (0.950) & 20 (0.264) \\
+    \texttt{Leukemia\_38} (Fig.~3e)      & $(38,999)$ & 2/3 & \textbf{3} (0.616) & \textbf{3} (0.577) & 20 (0.842) & 20 (0.950) & 20 (0.264) \\
     \texttt{Leukemia\_72} (Train+Indep.) & $(72,999)$ & 2/3 & \textbf{3} (0.796) & \textbf{3} (0.807) & 3 (0.801)  & 20 (0.920) & 3 (0.304) \\
-    \texttt{Leukemia\_38} (raw, no $z$)  & $(38,999)$ & 3 & \textbf{3} (0.593) & \textbf{3} (0.599) & 10 (0.654) & 10 (0.841) & 10 (0.493) \\
+    \texttt{Leukemia\_38} (raw, no $z$)  & $(38,999)$ & 2/3 & \textbf{3} (0.593) & \textbf{3} (0.599) & 10 (0.654) & 10 (0.841) & 10 (0.493) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -56,16 +59,21 @@ For the real microarray test (\citealp[Fig.~3e]{vinh2010}), we used the ALL/AML 
 \end{figure}
 
 % =====================================================================
+\FloatBarrier
 \subsection{Tsallis \texorpdfstring{$q$}{q}-Entropy Preferences and Selection Bias: Romano et al.\ (2016)}
 \label{sec:repro-romano}
 
-To evaluate the generalized Tsallis family numerically near $q=1$ without catastrophic cancellation in $\mathrm{Var}(\phi_q)$, we implemented the centered transform $\phi_q(n)=n\,\mathrm{expm1}((q-1)\ln n)/(q-1)$ (limit $n\ln n$ at $q=1$), pairing \texttt{numba}-compiled Lemma~3 exact variances with an $O(k_A+k_B)$ closed-form $q=2$ check. Baseline experiments confirm $\max|\overline{\mathrm{AMI}}_q|\le 0.00054$ across cluster count $r$ and $\le 0.00043$ across cluster-size imbalance, while the asymptotic limit of $\mathbb{E}[H_q(U,V)]$ converges cleanly as $N$ grows (maximum discrepancy falling from $1.1104$ at $N=50$ to $0.0417$ at $N=1000$).
+In the experiments of \citet{romano2016}, we asked whether centering the random scores also gave each candidate an equal chance of winning. We kept the reference at $c=4$ clusters and varied the candidate count $r$ from 2 to 10, following the notation in Figure~\ref{fig:romano-bias}. Under equal selection probabilities, each candidate would win one ninth of the trials. We report the largest absolute deviation from $1/9$ and the total variation distance (TV) from the uniform distribution.
+
+The mean adjusted scores were close to zero. The largest absolute mean $\mathrm{AMI}_q$ was at most 0.00054 when we varied the cluster count and 0.00043 when we varied the imbalance in cluster sizes. The maximum discrepancy between $\mathbb{E}[H_q(U,V)]$ and its large-sample approximation fell from 1.1104 at $N=50$ to 0.0417 at $N=1000$.
+
+To avoid cancellation near $q=1$, we evaluated the centered transform $\phi_q(n)=n\,\mathrm{expm1}((q-1)\ln n)/(q-1)$, where $n$ is a positive cell count. We used its limit $n\ln n$ at $q=1$ and set $\phi_q(0)=0$. We checked the exact variance calculation from Lemma~3 of \citet{romano2016} against the $O(R+C)$ formula for $q=2$.
 
 \begin{table}[htbp]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{4.8pt}
-  \caption{Summary of \citet{romano2016} reproductions. Left: Tsallis crossover exponent $q^*$ separating $\mathrm{AMI}$ ($q=1$) and $\mathrm{ARI}$ ($q=2$) rankings (Figs.~7--9). Right: Type~II selection bias statistics for $N=100$, $c=4$, $r\in\{2,\dots,10\}$ across $5{,}000$ simulations (Fig.~10; uniform target $1/9\approx 0.1111$).}
+  \caption{Reproductions of \citet{romano2016}. Figure numbers in this table refer to the original paper. Left, the exponent $q^*$ at which the ranking reverses. Right, selection frequencies and deviations from the uniform target of $1/9$ in 5,000 trials with $N=100$, $c=4$ reference clusters and $r=2,\dots,10$ candidate clusters.}
   \label{tab:romano}
   \begin{tabular}{@{}lccc@{\hspace{1.4em}}lccc@{}}
     \toprule
@@ -87,45 +95,54 @@ To evaluate the generalized Tsallis family numerically near $q=1$ without catast
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=.88\linewidth]{figures/romano_selection_bias.png}
-  \caption{Reproduced selection-bias experiment from \citet[Fig.~10]{romano2016} ($N=100$, fixed $c=4$, candidates $r=2,\dots,10$, $5{,}000$ trials). Unadjusted $\mathrm{NMI}_q$ concentrates at $r=10$; mean-adjusted $\mathrm{AMI}_q$ still tilts with $q$; standardized $\mathrm{SMI}_q$ flattens onto the uniform $1/9$ baseline.}
+  \includegraphics[width=.81\linewidth]{figures/romano_selection_bias.png}
+  \caption{Reproduced selection-bias experiment from \citet[Fig.~10]{romano2016} ($N=100$, fixed $c=4$, candidates $r=2,\dots,10$, $5{,}000$ trials). Unadjusted $\mathrm{NMI}_q$ concentrates at $r=10$; mean-adjusted $\mathrm{AMI}_q$ still tilts with $q$; standardized $\mathrm{SMI}_q$ brings the frequencies closer to $1/9$.}
   \label{fig:romano-bias}
 \end{figure}
 
-Table~\ref{tab:romano} and Figure~\ref{fig:romano-bias} confirm both main empirical claims of \citet{romano2016}: (i)~$\mathrm{AMI}$ and $\mathrm{ARI}$ reverse rankings across smooth Tsallis crossovers $q^*\in[1.22,1.65]$ depending on whether the candidate favors purity or balanced sizes; and (ii)~mean subtraction alone leaves residual selection bias ($\mathrm{TV}\in[0.048,0.109]$ for $\mathrm{AMI}_q$), which exact variance standardization ($\mathrm{SMI}_q$) reduces by roughly a factor of $2.5$--$5.6$ ($\mathrm{TV}\le 0.0219$).
+The rankings changed with the weight placed on large clusters. Across the three examples in Table~\ref{tab:romano}, the crossover between the AMI and ARI rankings occurred at $q^*$ between 1.22 and 1.65. In the selection experiment, centering left a visible preference for some cluster counts (Figure~\ref{fig:romano-bias}). Standardization reduced TV from 0.048--0.109 for $\mathrm{AMI}_q$ to at most 0.0219 for $\mathrm{SMI}_q$.
 
 % =====================================================================
+\FloatBarrier
 \subsection{\texorpdfstring{$p$}{p}-Value Adjustment, Monotonicity, and Community Selection: Klede et al.\ (2023)}
 \label{sec:repro-klede}
 
-\subsubsection{Exact Verification and Two Verified Mathematical Nuances}
-Exhaustive enumeration at $N=4$ reproduces all 17 baseline fractions in \citet[Appendix~A, Table~3]{klede2023} to $<10^{-12}$ (e.g., $\mathrm{NMI}=1/7$, $\mathrm{RI}=1/3$, $\mathrm{AMI}_1=\mathrm{AMI}_2=11/21$, $\mathrm{SMI}_1=\mathrm{SMI}_2=25/42$). Beyond confirming these results, exact verification surfaced two finite-sample nuances:
-\begin{enumerate}
-  \item \emph{Discrete atoms at $N=4$.} Both $\mathrm{PMI}_1$ and $\mathrm{PMI}_2$ are strictly Type~I unbiased (mean $1/2$), yet skewed discrete atoms ($\{1/3,1/2,5/6\}$ vs.\ $\{1/3,5/6\}$) break pointwise symmetry in the paper's Eq.~(16), yielding exact Type~II win probability $25/42\approx 0.5952$ at $N=4$. As shown below, this discretization gap vanishes at $N=500$.
-  \item \emph{Monotonicity at $N=6$.} Across all $651$ valid perfect splits and merges, $\mathrm{SMI}_1$ and $\mathrm{SMI}_2$ each record $5$ strict decreases (counterexample: $-1.0690\to -1.2247$). By contrast, $\mathrm{PMI}_2$ records $606$ increases, $45$ exact discrete ties, and $0$ strict decreases—confirming weak monotonicity ($\ge$). Notably, $\mathrm{PMI}_1$ also records $0/651$ strict decreases; numerical checks confirm $g_q(x,y)=\phi_q(x+y)-\phi_q(x)-\phi_q(y)$ is superadditive for all $q\ge 1$ (including $q=1$ by the Log-Sum Inequality, failing only for $q<1$).
-\end{enumerate}
+\subsubsection{Exact Permutation Ranks and Ties}
+\label{sec:finite-pmi}
+
+\textbf{Pairwise selection at $N=4$.} We used the example in \citet[Appendix~A, Table~3]{klede2023}, with $U=\{\{1,4\},\{2,3\}\}$. We enumerated all pairs obtained by drawing $V$ uniformly from the seven two-cluster partitions and $V'$ independently from the six three-cluster partitions. Counting ties as half a win, we recovered the reported win probabilities for NMI ($1/7$), RI ($1/3$), $\mathrm{AMI}_1$ and $\mathrm{AMI}_2$ ($11/21$), and $\mathrm{SMI}_1$ and $\mathrm{SMI}_2$ ($25/42$).
+
+We extended the enumeration to $\mathrm{PMI}_1$ and $\mathrm{PMI}_2$ using all $4!$ permutations for each candidate. Both measures gave the same three possible scores, $1/3$, $1/2$ and $5/6$, with counts $(2,4,1)$ for $V$ and $(4,0,2)$ for $V'$ (Figure~\ref{fig:type12}a). Each distribution has mean $1/2$. Among the 42 possible pairs, $V$ won 20 times, tied 10 times and lost 12 times. Its tie-adjusted win probability was $(20+10/2)/42=25/42$. This contradicts the Type~II part of \citet[Prop.~3.1]{klede2023} under the half-weight tie rule in~\eqref{eq:pmiq}.
+
+\textbf{Perfect splits and merges at $N=6$.} From 300 random draws of partition pairs we obtained 651 valid operations. We evaluated each permutation rank over all $6!$ permutations. For both $\mathrm{PMI}_1$ and $\mathrm{PMI}_2$, we found 606 increases, 45 ties and no decreases. Both standardized scores decreased in five cases.
+
+For example, let $U=(0,1,2,1,2,0)$ and split $V=(1,0,1,2,2,2)$ into $V'=(3,0,1,2,2,2)$. The first and third objects have different reference labels, so separating them is a perfect split. For $q=2$, ranking by mutual information at fixed margins is equivalent to ranking by the number of pairs grouped together in both partitions. The observed count was zero in both cases. Exactly 288 of 720 permutations tied that count before and after the split (Figure~\ref{fig:type12}b). Both ranks were $288/(2\times720)=1/5$. This tie rules out strict increase in \citet[Thm.~4.3]{klede2023} and is consistent with Theorem~\ref{thm:pmiq-mono}.
 
 \subsubsection{Synthetic Type~II Bias, Normal Approximation, and Runtime Scaling}
-On the $N=500$, $k_A=10$ benchmark (\citealp[Fig.~1]{klede2023}; $5{,}000$ repetitions, candidates $k_B\in\{2,6,10,14,18,22\}$, uniform target $1/6\approx 0.1667$), $\mathrm{MI}$ ($0.945$ at $k_B=22$) and $\mathrm{RI}$ ($1.000$ at $k_B=22$) collapse onto the finest partition. Mean-adjusted measures still deviate substantially ($\mathrm{AMI}_1$: $\max|\Delta|=0.0929$, $\mathrm{TV}=0.1362$; $\mathrm{AMI}_2$: $\max|\Delta|=0.0665$, $\mathrm{TV}=0.0665$), whereas $\mathrm{PMI}_1$ ($\max|\Delta|=0.0094$), $\mathrm{PMI}_2$ ($0.0101$), and the normal CDF approximation $\Phi(\mathrm{SMI}_2)$ ($0.0073$) are all empirically flat. Over $1{,}000$ Bell-uniform random partition pairs per $N$, the correlation between $\Phi(\mathrm{SMI}_2)$ and high-precision Monte Carlo $\mathrm{PMI}_2$ increases from $r=0.99805$ ($\mathrm{MAE}=0.01918$) at $N=50$ to $r=0.99945$ ($\mathrm{MAE}=0.00994$) at $N=1000$.
+On the $N=500$ benchmark with $R=10$ reference clusters (\citealp[Fig.~1]{klede2023}; $5{,}000$ repetitions, candidate counts $C\in\{2,6,10,14,18,22\}$, uniform target $1/6\approx 0.1667$), $\mathrm{MI}$ ($0.945$ at $C=22$) and $\mathrm{RI}$ ($1.000$ at $C=22$) collapse onto the finest partition. Mean-adjusted measures still deviate substantially ($\mathrm{AMI}_1$: $\max|\Delta|=0.0929$, $\mathrm{TV}=0.1362$; $\mathrm{AMI}_2$: $\max|\Delta|=0.0665$, $\mathrm{TV}=0.0665$), whereas $\mathrm{PMI}_1$ ($\max|\Delta|=0.0094$), $\mathrm{PMI}_2$ ($0.0101$), and the normal CDF approximation $\Phi(\mathrm{SMI}_2)$ ($0.0073$) gave selection frequencies close to $1/6$. In these 5,000 trials we estimated each permutation rank with 1,000 random permutations. This six-way experiment measures the frequency of selecting each cluster count, a different quantity from the exact pairwise probability in~\eqref{eq:type2}. Over $1{,}000$ Bell-uniform random partition pairs per $N$, the correlation between $\Phi(\mathrm{SMI}_2)$ and high-precision Monte Carlo $\mathrm{PMI}_2$ increases from $r=0.99805$ ($\mathrm{MAE}=0.01918$) at $N=50$ to $r=0.99945$ ($\mathrm{MAE}=0.00994$) at $N=1000$.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=.96\linewidth]{figures/klede_runtime.png}
-  \caption{Reproduced computational scaling from \citet[Fig.~3]{klede2023} ($k_A=k_B=10$). (a)~Direct $\mathrm{SMI}_1$ grows as $O(N^3)$, Patefield Monte Carlo $\mathrm{PMI}_2$ ($a=0.01$) grows as $O(\log N)$, and exact $\mathrm{SMI}_2$ stays flat in $N$. (b)~Accuracy--runtime trade-off at $N=1000$: Monte Carlo follows $O(a^{-2})$, while $\Phi(\mathrm{SMI}_2)$ runs in $0.221$\,ms with mean error $0.01016$.}
+  \caption{Reproduced computational scaling from \citet[Fig.~3]{klede2023} ($k_A=R=10$, $k_B=C=10$). (a)~Direct $\mathrm{SMI}_1$ grows as $O(N^3)$, Patefield Monte Carlo $\mathrm{PMI}_2$ ($a=0.01$) grows as $O(\ln N)$, and exact $\mathrm{SMI}_2$ stays flat in $N$. (b)~Accuracy--runtime trade-off at $N=1000$: Monte Carlo follows $O(a^{-2})$, while $\Phi(\mathrm{SMI}_2)$ runs in $0.221$\,ms with mean error $0.01016$.}
   \label{fig:klede-runtime}
 \end{figure}
 
-Figure~\ref{fig:klede-runtime} reproduces the dramatic speedup of the $O(k_Ak_B)$ closed-form variance (casting marginals to \texttt{float64} to prevent $N^4$ integer overflow): $\mathrm{SMI}_1$ climbs from $6.00$\,ms ($N=50$) to $5{,}494.5$\,ms ($N=500$), whereas $\mathrm{SMI}_2$ stays in $0.14$--$0.23$\,ms all the way to $N=10^5$ ($0.186$\,ms). Patefield sampling \citep{patefield1981} scales gently from $18.5$\,ms ($N=100$) to $49.2$\,ms ($N=10^5$) at $a=0.01$, and follows $O(a^{-2})$ from $7.76$\,ms ($a=0.02$) to $3{,}325.9$\,ms ($a=0.001$).
+Figure~\ref{fig:klede-runtime} compares runtimes at $R=C=10$. We used double precision for the marginal counts to avoid integer overflow in fourth powers. The runtime for $\mathrm{SMI}_1$ climbs from $6.00$\,ms ($N=50$) to $5{,}494.5$\,ms ($N=500$), whereas $\mathrm{SMI}_2$ stays in $0.14$--$0.23$\,ms up to $N=10^5$ ($0.186$\,ms). Patefield sampling \citep{patefield1981} takes from $18.5$\,ms ($N=100$) to $49.2$\,ms ($N=10^5$) at $a=0.01$, and follows $O(a^{-2})$ from $7.76$\,ms ($a=0.02$) to $3{,}325.9$\,ms ($a=0.001$).
 
 \subsubsection{Real Social Network: \texttt{email-Eu-core} Community Detection}
-To reproduce \citet[Sec.~6.2, Fig.~4c]{klede2023}, we extracted the giant connected component of the European research institution email network \citep{leskovec2007} ($N=986$, $E=16{,}064$, $42$ departments) and sampled $100$ connected $30$-department subsets (mean size $\bar{N}_{\mathrm{sub}}=707.56$). Using \texttt{numba} CSR implementations verified against \texttt{networkx}—Louvain \citep{blondel2008} achieves modularity within $0.0030$ at $\gamma=1.0$ and $0.0015$ at $\gamma=2.0$; Leiden \citep{traag2019} guarantees zero disconnected communities; and flat/hierarchical Map Equation \citep{rosvall2008} reduces codelength to $8.8541$ and $8.8325$\,bits vs.\ $9.2035$ for a single community—we compared $22$ configurations across five families (4A) and a wide $12$-point Leiden resolution sweep $\gamma\in[0.5,15.0]$ spanning $\bar{k}\in[3.68,195.56]$ (4B).
+We reproduced the community selection experiment of \citet[Sec.~6.2, Fig.~4c]{klede2023} on the largest connected component of \texttt{email-Eu-core} \citep{leskovec2007}, with 986 nodes, 16,064 edges and 42 departments. We sampled 100 connected subsets of 30 departments each (mean size 707.56). Experiment 4A compared 22 configurations across five algorithm families, including Louvain \citep{blondel2008}, Leiden \citep{traag2019} and the Map Equation \citep{rosvall2008}. Experiment 4B varied the Leiden resolution $\gamma$ from 0.5 to 15 over 12 settings, with mean cluster counts ranging from 3.68 to 195.56.
 
-A critical numerical issue arises on real graphs of this scale: observed $\mathrm{SMI}_2$ values reach $100$--$240+$, causing \texttt{float64} $\Phi(\mathrm{SMI}_2)$ to saturate identically to $1.0$ in $2{,}142/2{,}200$ evaluations. Because $\Phi$ is strictly increasing, we rank $\mathrm{PMI}_2\approx\Phi(\mathrm{SMI}_2)$ directly by exact $\mathrm{SMI}_2$. Table~\ref{tab:klede-email} and Figure~\ref{fig:klede-email} show consistent metric-dependent divergence: $\mathrm{RI}$ systematically over-splits ($\mathbb{E}[k_{\mathrm{sel}}]\approx 39$--$41$), $\mathrm{AMI}_1$ achieves the lowest MAE relative to $k_{\mathrm{true}}=30$ ($7.49$ and $6.74$), $\mathrm{AMI}_2$ centers near $29$, and $\mathrm{PMI}_2$ selects Leiden most frequently ($90\%$) while favoring coarser partitions ($\mathbb{E}[k_{\mathrm{sel}}]=22.96$ and $24.73$). Pairwise disagreements are substantial: $\mathrm{RI}\ne\mathrm{AMI}_2$ on $64/100$ trials (4A), $\mathrm{AMI}_2\ne\mathrm{PMI}_2$ on $77/100$ (4A) and $56/100$ (4B), and $\mathrm{RI}\ne\mathrm{PMI}_2$ on $76/100$ (4B).
+Louvain modularity in our \texttt{numba} implementation differed from \texttt{networkx} by at most 0.0030 ($\gamma=1$) and 0.0015 ($\gamma=2$). All Leiden communities were connected. Flat and hierarchical Map Equation code lengths were 8.8541 and 8.8325 bits, versus 9.2035 for one community.
+
+In 2,142 of 2,200 evaluations in 4A, $\Phi(\mathrm{SMI}_2)$ rounded to 1 in double precision. Since $\Phi$ is strictly increasing, we ranked candidates by $\mathrm{SMI}_2$ to preserve the ordering of the normal approximation, denoted by $\widehat{\mathrm{PMI}}_2$.
+
+Across both experiments, RI selected about 40 communities on average, $\mathrm{AMI}_2$ about 29 and $\widehat{\mathrm{PMI}}_2$ about 23--25 (Table~\ref{tab:klede-email}, Figure~\ref{fig:klede-email}). $\mathrm{AMI}_1$ had the lowest MAE relative to 30 departments. In 4A, $\widehat{\mathrm{PMI}}_2$ chose Leiden in 90 trials. It disagreed with $\mathrm{AMI}_2$ in 77 trials in 4A and 56 in 4B. RI disagreed with $\mathrm{AMI}_2$ in 64 trials in 4A and with $\widehat{\mathrm{PMI}}_2$ in 76 in 4B.
 
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Community detection algorithm selection on $100$ connected $30$-department subsets of \texttt{email-Eu-core} ($\bar{N}_{\mathrm{sub}}=707.56$, $k_{\mathrm{true}}=30$). Sub-experiment 4A covers $22$ configurations across five families; 4B sweeps $12$ Leiden resolutions $\gamma\in[0.5,15.0]$.}
+  \caption{Community selection on 100 subsets of \texttt{email-Eu-core}. MAE measures the absolute difference between the selected count and 30 departments, averaged over subsets.}
   \label{tab:klede-email}
   \begin{tabular}{@{}lccccccc@{}}
     \toprule
@@ -136,33 +153,43 @@ A critical numerical issue arises on real graphs of this scale: observed $\mathr
     $\mathrm{RI}$                   & 39.23 & 8.08  & 10.91 & 0.81 & 0.18 & 40.59 & 12.11 \\
     $\mathrm{AMI}_1$                & 33.67 & 8.17  & \textbf{7.49}  & 0.84 & 0.13 & 33.06 & \textbf{6.74} \\
     $\mathrm{AMI}_2$ ($\mathrm{ARI}$) & \textbf{29.49} & 9.63  & 8.41  & 0.81 & 0.18 & \textbf{28.68} & 7.40 \\
-    $\mathrm{PMI}_2$ (via $\mathrm{SMI}_2$) & 22.96 & 12.46 & 13.16 & \textbf{0.90} & 0.10 & 24.73 & 11.63 \\
+    $\widehat{\mathrm{PMI}}_2$ (via $\mathrm{SMI}_2$) & 22.96 & 12.46 & 13.16 & \textbf{0.90} & 0.10 & 24.73 & 11.63 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=.96\linewidth]{figures/klede_email.png}
-  \caption{Community detection selection on \texttt{email-Eu-core} ($100$ connected $30$-department subsets): (a--b)~selection distribution and algorithm family rates across $22$ configurations (LPA and Degree-Ordered LPA scored $0\%$ across all metrics); (c--d)~wide Leiden sweep and mean metric profiles vs.\ community count $\bar{k}(\gamma)$.}
+  \includegraphics[width=.94\linewidth]{figures/klede_email.png}
+  \caption{Community selection on \texttt{email-Eu-core} using the normal approximation to $\mathrm{PMI}_2$. (a--b)~Selections across 22 configurations. Neither LPA variant won under any metric. (c--d)~Leiden selections and mean scores by community count.}
   \label{fig:klede-email}
 \end{figure}
 
 % =====================================================================
+\FloatBarrier
+\Needspace{6\baselineskip}
 \subsection{Classical Coding and Reduced Mutual Information: Newman et al.\ (2020)}
 \label{sec:repro-newman}
 
 \subsubsection{Exact Verification and Theoretical Comparisons}
-Base-2 tests verify the degenerate extremes of \citet[Sec.~III.D]{newman2020}: both the single-cluster partition and the $n$-singleton partition yield exact $\mathrm{RMI}=0$ (whereas standard $\mathrm{MI}$ attains $H(s)$ on $n$-singletons). The symmetrized Diaconis--Efron approximation \citep{diaconis1985} is symmetric to $<10^{-12}$ and estimates $\Omega\approx 422.75$ vs.\ exact $428$ ($1.23\%$ error) on Zachary's $2\times 4$ table. Exhaustive enumeration on $(3,3)\times(2,2,2)$ confirms the coding bridge of \citet[Eqs.~34--36]{newman2020} to $<10^{-12}$: $\tfrac{1}{n}H(Q_{\mathrm{hypergeom}})=\mathbb{E}[I_0]=0.420321$\,bits, strictly below the uniform contingency-table penalty $\tfrac{1}{n}\log_2\Omega=0.467892$\,bits.
+Exact RMI~\eqref{eq:rmi} was zero for one cluster and for $N$ singletons. For Zachary's $2\times4$ table, the symmetrized Diaconis--Efron estimate was 422.75 versus $\Omega=428$ (1.23\% error).
+
+For margins $(3,3)$ and $(2,2,2)$, there are seven feasible tables. One has probability $0.4$ under permutation and the other six have probability $0.1$ each. In bits per object, we obtain
+\[
+  \mathbb E_Q[I]=0.400000,\qquad
+  \mathbb E_Q[I_0]=H(Q)/6=0.420321,\qquad
+  \log_2(7)/6=0.467892.
+\]
+The middle value verifies~\eqref{eq:ami-as-coding}. The first is the Shannon baseline used in AMI. The last is the uniform table cost subtracted in RMI.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=.97\linewidth]{figures/newman_theory.png}
-  \caption{Theoretical comparisons for \citet{newman2020}: (a)~uniform contingency-table penalty (Diaconis--Efron) exceeds AMI's hypergeometric expectation $\mathbb{E}[I_0]$ at $N\in\{100,500\}$; (b)~on uncorrelated random partitions ($N=100$, $K_{\mathrm{ref}}=5$), $\mathrm{RMI}$ becomes strictly negative ($-0.101$\,bits at $K=25$); (c)~exact vs.\ Diaconis--Efron and sparse \citet{bekessy1972} approximations on dense $2\times S$ tables ($N=40$).}
+  \caption{Theoretical comparisons for \citet{newman2020}: (a)~uniform contingency-table penalty (Diaconis--Efron) exceeds the mean permutation code length $\mathbb{E}[I_0]$ at $N\in\{100,500\}$; (b)~on uncorrelated random partitions ($N=100$, $K_{\mathrm{ref}}=5$), the mean estimated RMI is negative ($-0.101$\,bits at $K=25$); (c)~exact vs.\ Diaconis--Efron and sparse \citet{bekessy1972} approximations on dense $2\times S$ tables ($S=C$ columns, $N=40$).}
   \label{fig:newman-theory}
 \end{figure}
 
-Figure~\ref{fig:newman-theory} highlights three quantitative consequences: at $(N,K)=(100,10)$, the uniform penalty ($1.3690$\,bits) exceeds $\mathbb{E}[I_0]$ ($1.2642$\,bits) by $1.08\times$; for random partitions ($N=100$, $K_{\mathrm{ref}}=5$, $K=25$), $I_0$ climbs to $1.247$\,bits, $\mathrm{AMI}=-0.0006$, $\mathrm{ARI}=-0.0001$, and $\mathrm{RMI}=-0.101$\,bits (strictly negative, signaling that sending the contingency table costs more bits than sending the labels directly); and across approximation regimes, Diaconis--Efron dominates dense $2\times S$ tables ($\max|\mathrm{err}|/n=0.0059$\,bits at $N=40$), whereas \citet{bekessy1972} excels in sparse $5\times 5$ tables at $N=12$ ($0.0007$ vs.\ $0.0103$\,bits).
+Figure~\ref{fig:newman-theory} highlights three quantitative consequences: at $(N,K)=(100,10)$, the uniform penalty ($1.3690$\,bits, estimated) is about $1.08$ times $\mathbb{E}[I_0]$ ($1.2642$\,bits); for random partitions ($N=100$, $K_{\mathrm{ref}}=5$, $K=25$), $I_0$ climbs to $1.247$\,bits, $\mathrm{AMI}=-0.0006$, $\mathrm{ARI}=-0.0001$, and the estimated mean RMI is $-0.101$\,bits, so the average table cost exceeds the saving from knowing the reference labels; and across approximation regimes, Diaconis--Efron dominates dense $2\times S$ tables ($\max|\mathrm{err}|/n=0.0059$\,bits at $N=40$), whereas \citet{bekessy1972} excels in sparse $5\times 5$ tables at $N=12$ ($0.0007$ vs.\ $0.0103$\,bits).
 
 \subsubsection{Real Benchmarks: Zachary Karate Club and Wine Datasets}
 We loaded the $34$-node, $78$-edge network of \citet{zachary1977} directly from \texttt{zachary.tar.bz2} (verified identical to \texttt{networkx.karate\_club\_graph()}). Table~\ref{tab:newman} and Figure~\ref{fig:newman-zachary} match all three decimal places reported in \citet[Fig.~2]{newman2020}: exact $\Omega=16$ ($I_0=0.788$, $\mathrm{RMI}=0.670$) for the 2-group DC-SBM table \citep{karrer2011} vs.\ $\Omega=428$ ($I_0=0.807$, $\mathrm{RMI}=0.550$) for the 4-group modularity table \citep{newman2006}. Independent community detection on the graph (300-restart DC-SBM yielding $[17,17]$ with node~10 misclassified; multi-start Louvain achieving global $Q_{\max}=0.41979$) produces the exact same reversal: $I_0$ favors 4 communities ($0.913>0.793$), while $\mathrm{RMI}$ ($0.672>0.656$), $\mathrm{NRMI}$, $\mathrm{AMI}$, $\mathrm{ARI}$, and $\mathrm{SMI}_2$ all favor 2 communities.
@@ -195,7 +222,7 @@ We loaded the $34$-node, $78$-edge network of \citet{zachary1977} directly from 
   \label{fig:newman-zachary}
 \end{figure}
 
-For \citet[Fig.~3]{newman2020}, applying \texttt{VarianceThreshold(0.02)} to the $178$-sample UCI Wine dataset drops exactly one feature (\texttt{nonflavanoid\_phenols}, leaving $12$ standardized attributes). Running $K$-means ($\texttt{n\_init}=50$) reproduces the exact 3-decimal paper values at $K=3$ ($5/178$ errors, $I_0=1.380$\,bits, $\mathrm{RMI}=1.266$\,bits; Table~\ref{tab:newman} and Figure~\ref{fig:newman-wine}). While standard $I_0$ rises above $K=3$ at $K=4$ ($1.411$) and $K=6$ ($1.386$), $\mathrm{RMI}$, $\mathrm{NRMI}$, $\mathrm{NMI}$, $\mathrm{AMI}$, and $\mathrm{ARI}$ all peak unambiguously at $K^*=3$. As a finite-sample scaling check on the separate \citet{cortez2009} \texttt{wine-quality/} CSVs ($11$ physicochemical features), combining red and white wines ($N=6{,}497$, binary color ground truth) yields $K^*=2$ under every metric; on red-wine quality scores ($6$ classes), large $N=1{,}599$ leaves the $O(RS\log n/n)$ penalty mild ($K^*_{I_0}=K^*_{\mathrm{RMI}}=12$, $K^*_{\mathrm{AMI}}=9$, $K^*_{\mathrm{ARI}}=7$), whereas a stratified $N=152$ subsample triggers strong complexity control ($K^*_{I_0}=12$ vs.\ $K^*_{\mathrm{RMI}}=K^*_{\mathrm{ARI}}=4$, $K^*_{\mathrm{AMI}}=5$).
+For \citet[Fig.~3]{newman2020}, applying \texttt{VarianceThreshold(0.02)} to the $178$-sample UCI Wine dataset drops exactly one feature (\texttt{nonflavanoid\_phenols}, leaving $12$ standardized attributes). Running $K$-means with 50 starts reproduces the exact 3-decimal paper values at $K=3$ ($5/178$ errors, $I_0=1.380$\,bits, $\mathrm{RMI}=1.266$\,bits; Table~\ref{tab:newman} and Figure~\ref{fig:newman-wine}). While standard $I_0$ rises above $K=3$ at $K=4$ ($1.411$) and $K=6$ ($1.386$), $\mathrm{RMI}$, $\mathrm{NRMI}$, $\mathrm{NMI}$, $\mathrm{AMI}$, and $\mathrm{ARI}$ all peak unambiguously at $K^*=3$. As a finite-sample scaling check on the separate \citet{cortez2009} \texttt{wine-quality/} CSVs ($11$ physicochemical features), combining red and white wines ($N=6{,}497$, binary color ground truth) yields $K^*=2$ under every metric; on red-wine quality scores ($6$ classes), large $N=1{,}599$ leaves the $O(RC\ln N/N)$ penalty mild ($K^*_{I_0}=K^*_{\mathrm{RMI}}=12$, $K^*_{\mathrm{AMI}}=9$, $K^*_{\mathrm{ARI}}=7$), whereas a stratified $N=152$ subsample triggers strong complexity control ($K^*_{I_0}=12$ vs.\ $K^*_{\mathrm{RMI}}=K^*_{\mathrm{ARI}}=4$, $K^*_{\mathrm{AMI}}=5$).
 
 \begin{figure}[htbp]
   \centering
@@ -205,10 +232,12 @@ For \citet[Fig.~3]{newman2020}, applying \texttt{VarianceThreshold(0.02)} to the
 \end{figure}
 
 % =====================================================================
+\FloatBarrier
+\Needspace{12\baselineskip}
 \subsection{Cross-Paper Empirical Synthesis}
 \label{sec:repro-synthesis}
 
-Table~\ref{tab:repro-synthesis} consolidates the verified empirical trade-offs across the four reproduced papers. Collectively, these results explain why baseline chance correction ($\mathrm{AMI}$, $\mathrm{ARI}$) already resolves low-$N/K$ inflation (as in \texttt{Leukemia\_38} and the working-hours panels of Section~4), while highlighting when stronger corrections become decisive: variance standardization ($\mathrm{SMI}_q$) or $p$-value adjustment ($\mathrm{PMI}_2$) under heterogeneous candidate selection, and coding-based complexity penalties ($\mathrm{RMI}$) when comparing severely over-split partitions in small-to-moderate samples.
+Table~\ref{tab:repro-synthesis} distinguishes three uses of comparison scores. AMI measures agreement above the permutation mean. $\mathrm{SMI}_q$ and $\mathrm{PMI}_q$ use the standard deviation or the rank under permutation to compare candidates against a reference. RMI measures the information saved after encoding the contingency table. In Section~\ref{sec:ext}, we ask how much agreement between years we would expect from the cluster sizes alone. NMI and AMI let us measure the effect of subtracting this baseline while holding the partitions fixed.
 
 \begin{table}[htbp]
   \centering
@@ -218,15 +247,15 @@ Table~\ref{tab:repro-synthesis} consolidates the verified empirical trade-offs a
   \label{tab:repro-synthesis}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    Paper / Index & Null or coding principle & Random baseline ($N=100$) & Type~II bias \& monotonicity & Key verified finding / caveat \\
+    Paper / Index & Null or coding principle & Null baseline & Selection or ranking & Key verified finding / caveat \\
     \midrule
-    \citet{vinh2010}\newline ($\mathrm{AMI}$) & Permutation mean ($q=1$) & $\approx 0$\newline ($\le 5\times 10^{-4}$) & Baseline adjustment; residual Type~II bias & Recovers $K^*=3$ on \texttt{Leukemia\_38}; matches Theorem~7 bounds to 4 decimals. \\
+    \citet{vinh2010}\newline ($\mathrm{AMI}$) & Permutation mean ($q=1$) & $\approx 0$\newline ($\approx 5\times 10^{-4}$) & Baseline adjustment; residual Type~II bias & AMI peaks at $K=3$ on 38 leukemia samples; matches Theorem~7 bounds to 4 decimals. \\
     \addlinespace[3pt]
     \citet{romano2016}\newline ($\mathrm{AMI}_q,\mathrm{SMI}_q$) & Tsallis $q$-entropy mean / variance & $\approx 0$\newline ($\le 5.4\times 10^{-4}$) & $\mathrm{SMI}_q$ flattens selection; non-monotone & AMI/ARI flip at $q^*\in[1.22,1.65]$; centered $\phi_q$ avoids $q\approx 1$ cancellation. \\
     \addlinespace[3pt]
-    \citet{klede2023}\newline ($\mathrm{PMI}_2,\Phi(\mathrm{SMI}_2)$) & Permutation $p$-value / $O(k_Ak_B)$ $z$-score & Uniform $1/2$ (Type~I) & Flat at $N=500$; $0/651$ decreases ($\mathrm{PMI}_{1,2}$) & $\mathrm{SMI}_2\approx 0.2$\,ms at $N=10^5$; \texttt{float64} $\Phi(\mathrm{SMI}_2)$ saturates on \texttt{email-Eu-core}. \\
+    \citet{klede2023}\newline ($\mathrm{PMI}_2$) & Permutation rank & Mean $1/2$ & $25/42$ pairwise at $N=4$ & At $N=6$, 606 increases and 45 ties. Nearly uniform six-way selection at $N=500$. \\
     \addlinespace[3pt]
-    \citet{newman2020}\newline ($\mathrm{RMI}$) & Uniform table coding (MDL) & Strictly negative ($-0.101$\,bits) & Penalizes large $\Omega(a,b)$; $O(RS)$ with DE & Matches Zachary \& Wine to 3 decimals; strong small-$N$ penalty ($N=152$ vs.\ $1599$). \\
+    \citet{newman2020}\newline ($\mathrm{RMI}$) & Uniform table coding (MDL) & $-0.101$ bits ($N=100$, $K=25$) & Penalizes large $\Omega(a,b)$; $O(RC)$ with DE & Matches Zachary \& Wine to 3 decimals; strong small-$N$ penalty ($N=152$ vs.\ $1599$). \\
     \bottomrule
   \end{tabularx}
 \end{table}

@@ -1,3 +1,6 @@
+# Local capstone project
+/capstone_project/
+
 # Raw data files (downloaded separately, not tracked)
 *.txt.gz
 
