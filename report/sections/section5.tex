@@ -1,0 +1,59 @@
+\section{Conclusion and Discussion}
+\label{sec:conclusion}
+
+How much does one clustering tell us about another? Mutual information gives a precise answer once we specify the two partitions and draw an object uniformly from their common population. It measures the reduction in uncertainty about one label when we learn the other. Our results show why two further choices matter in practice. We must decide how much agreement to expect by chance and which features of the original observations the labels should retain.
+
+\subsection{What Counts as Agreement?}
+\label{sec:conclusion-agreement}
+
+Consider a partition that assigns every object to its own cluster. Its label identifies the object, so it also determines the label in any reference partition $U$. Mutual information therefore attains $H(U)$. Yet a receiver who knows only the object identifiers still needs to learn the entire mapping from identifiers to reference groups. In the coding scheme of \citet{newman2020}, transmitting this mapping consumes all the apparent savings, giving exactly zero reduced mutual information (RMI). This limiting case makes the cost of describing the relationship between two partitions explicit.
+
+The permutation approach asks how much information two partitions would share if we randomly reassigned objects while keeping the cluster sizes fixed. Our reproductions show that normalization alone leaves a substantial contribution from chance. With 100 objects, a fixed ten-group reference and random twenty-group candidates, mean $\mathrm{NMI}_{\max}$ reached $0.297$ while mean $\mathrm{AMI}_{\max}$ was close to zero (Section~\ref{sec:repro-vinh}). The distinction affected actual decisions. In the 38-sample leukemia experiment, the consensus score peaked at the largest candidate count, $K=20$, under NMI and at $K=3$ under AMI. In the longitudinal application, chance correction also changed the highest-scoring $K$ under both $K$-means and Ward's method.
+
+The two approaches can favor the same partition for different reasons. In the karate club example, both AMI and RMI favored two communities even though the four-community solution shared more unadjusted information with the reference (Table~\ref{tab:newman}). AMI measures the fraction of the possible improvement over chance that the observed partition achieves. RMI measures the net saving after paying for the contingency table.
+
+The difference between their random baselines has a simple information-theoretic interpretation. For fixed margins $a,b$, write $Q(T)$ for the permutation probability of table $T$ and $P(T)=1/\Omega(a,b)$ for the uniform distribution over feasible tables. Combining \eqref{eq:rmi} and \eqref{eq:qt} gives
+\[
+    M(T)=\frac{1}{N}\ln\frac{P(T)}{Q(T)},
+    \qquad
+    \mathbb{E}_{Q}[M]=-\frac{1}{N}D_{\mathrm{KL}}(Q\Vert P)\leq 0 .
+\]
+Thus the magnitude of the negative baseline is the expected extra cost per object of coding tables uniformly when permutations generate them. In the six-object enumeration in Section~\ref{sec:repro-newman}, the two code lengths differ by $0.467892-0.420321=0.047571$ bits per object. A zero baseline is desirable for measuring excess agreement. For compression, the cost of using a mismatched code is itself informative.
+
+\subsection{Choosing a Measure for the Task}
+\label{sec:conclusion-choice}
+
+The distinction between \emph{scoring a pair} and \emph{selecting a winner} matters whenever several candidates compete against a common reference. Subtracting the expected mutual information centers the random scores. Their spreads and shapes can still differ, giving some candidates a greater chance of attaining the highest score. In our reproduction of \citet{romano2016}, variance standardization reduced the largest deviation from uniform selection frequency from $0.0515$ to $0.0115$ at $q=1.001$ (Table~\ref{tab:romano}). The permutation ranks studied by \citet{klede2023} also gave nearly uniform selection frequencies in the $N=500$ experiment. Our small-sample enumeration shows why ties deserve attention when the permutation distribution takes only a few distinct values.
+
+How well does fair selection under random permutations predict recovery of known groups? In the email network experiment, $\mathrm{AMI}_1$ came closer on average to the known number of departments than the normal approximation to $\mathrm{PMI}_2$ did (Table~\ref{tab:klede-email}). Recovery depends on how a measure ranks candidates that share real structure with the reference. Randomization experiments alone cannot answer that question.
+
+The choice of $q$ raises a separate question. Which disagreements should carry the most weight? Splitting a cluster of size $m$ into groups of sizes $a$ and $m-a$ separates $a(m-a)$ previously co-clustered pairs. Dividing a large group in half can therefore dominate a pair count even if several small groups remain intact. In our controlled examples, changing $q$ from the Shannon limit to $q=2$ reversed the ranking of the same candidates. A disagreement between AMI and ARI can thus help identify whether the preferred solution depends on preserving small groups or keeping large groups together.
+
+When an algorithm requires a distance satisfying the triangle inequality, VI or NID provides the relevant geometry. For comparisons across resolutions, we recommend reporting AMI alongside the expected NMI at each $K$ and the gap between the leading candidates. In our later working-hours window, the two largest mean AMI scores were $0.7157$ and $0.7150$. Reporting both conveys how little separated $K=2$ and $K=3$ under this criterion. Here both annual partitions varied with $K$, so the ranking describes temporal agreement at each resolution. It provides no independent evidence for a true number of groups.
+
+\subsection{What Pairwise Comparisons Leave Out}
+\label{sec:conclusion-limits}
+
+The longitudinal application reveals two distinct ways to lose information. The first occurs when we replace observations by cluster labels. Suppose every observation moves by the same vector between two years. Translating all $K$-means centers by that vector preserves every distance to the corresponding center, so the same assignments remain optimal if they were optimal before. AMI then equals one for any nontrivial unchanged partition, regardless of the size of the shift. Conversely, a moving boundary can change the assignment of a stationary object.
+
+Both possibilities help interpret Section~\ref{sec:ext-temporal}. Many economies moved down together in the ranking by hours, while others changed membership with little change in their own hours. Annual refitting describes which objects group together as the whole sample evolves. Fixed centers describe movement across a given set of boundaries. The difference between the two periods depended on the sample and on how we defined those boundaries. The clearest finding across clustering methods was that correcting for chance could change the preferred resolution. The evidence for a general decline in stability was much weaker.
+
+The second loss occurs when we average over all pairs of years. Let $A$ and $B$ be two nontrivial partitions of the same objects with $\mathrm{AMI}(A,B)=s<1$. Consider two four-year histories,
+\[
+    (A,A,B,B) \qquad\text{and}\qquad (A,B,A,B).
+\]
+Each history has two identical pairs and four mixed pairs, giving the same mean AMI of $(2+4s)/6$. Yet the first history changes once and the second changes every year. Their mean agreement over consecutive years is $(2+s)/3$ and $s$, respectively. Even an exact chance correction leaves the all-pairs average invariant to the order of the years. Comparing equal time intervals, as in Section~\ref{sec:ext-checks}, retains part of this temporal information.
+
+\subsection{Beyond Pairs of Hard Partitions}
+\label{sec:conclusion-extensions}
+
+One extension would be to ask how much earlier labels tell us about the next label once the current one is known. For a uniformly sampled object with labels $U_{t-1},U_t,U_{t+1}$, the conditional mutual information
+\[
+    I(U_{t-1};U_{t+1}\mid U_t)
+    = H(U_{t+1}\mid U_t)-H(U_{t+1}\mid U_t,U_{t-1})
+\]
+measures precisely this gain. For example, two groups may merge for one year and then separate along their old boundary. Knowing the earlier label can recover a distinction that the intermediate partition erased. Estimating the gain from a sparse three-way table would bring us back to the finite-sample problem of Section~\ref{sec:vinh}. A useful baseline would preserve the two adjacent transition tables while randomizing earlier and later pairings within each current cluster.
+
+Fuzzy clustering offers a complementary way to retain information near a boundary. With two aligned groups, a change in membership weights from $(0.51,0.49)$ to $(0.49,0.51)$ produces the same change of hard label as a move from $(1,0)$ to $(0,1)$. A comparison using the full weights could distinguish them. Extending mutual information to these weights raises a further question. If we interpret them as probabilities, how should we construct the joint distribution of labels across dates? For an object with weights $(0.5,0.5)$ at both dates, independent draws agree half the time, while reusing the same draw gives perfect agreement. Both constructions preserve the given weights.
+
+Our central conclusion is that the interpretation of shared information begins with the representation. Chance correction can change which partition we prefer. To learn whether a group persisted, dissolved and reformed, or simply moved together through feature space, we must also retain the observations or the sequence of labels that distinguish those histories.

@@ -1,4 +1,4 @@
-% Integrated report wrapper: Sections 1--4 + References + Appendices A--B.
+% Integrated report wrapper: Sections 1--5 + References + Appendices A--B.
 % Leaves individual chapter folders (Intro_LaTeX, Theory_LaTeX,
 % Reproduction_LaTeX, Extension_LaTeX) untouched.
 \documentclass[a4paper,11pt]{article}
@@ -15,7 +15,7 @@
 
 \usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
   pdftitle={Information Theoretic Measures for Clusterings Comparison},
-  pdfsubject={MATH7224, Integrated Report (Sections 1--4 and Appendices A--B)}]{hyperref}
+  pdfsubject={MATH7224, Integrated Report (Sections 1--5 and Appendices A--B)}]{hyperref}
 \usepackage{titlesec}
 \titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{16}{19}\selectfont}{\thesection}{.65em}{}
 \titleformat{\subsection}{\sffamily\bfseries\large\color{sea}}{\thesubsection}{.65em}{}
@@ -52,10 +52,15 @@
 \setlength{\emergencystretch}{1.3em}
 
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\small\color{ink}MATH7224\quad Information Theory}
-\fancyhead[R]{\sffamily\small\color{ink}Clustering comparison}
+\fancyhead[L]{\sffamily\small\color{ink}MATH7224}
+\fancyhead[R]{\sffamily\small\color{ink}Course Project Report}
 \fancyfoot[C]{\small\sffamily\thepage}
 \renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\sffamily\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
 \raggedbottom
 \widowpenalty=10000
 \clubpenalty=10000
@@ -67,13 +72,16 @@
 \providecommand{\ExtPage}{}
 
 \begin{document}
+\thispagestyle{plain}
 
 % Compact report header (replace or add Abstract when finalizing)
 \begingroup
 \sffamily
-{\color{sea}\small\bfseries MATH7224\quad Information Theory\quad---\quad Course Project Report (Draft: Sections 1--4)}\par\vspace{5pt}
+{\color{sea}\small\bfseries MATH7224: Topics in Advanced Probability Theory\hfill Course Project Report}\par\vspace{5pt}
 {\color{ink}\fontsize{20}{24}\selectfont\bfseries Information Theoretic Measures\\for Clusterings Comparison}\par\vspace{6pt}
-{\color{ink}\normalsize Jiayu Wen \quad and \quad Jiachang Zhang}\par
+{\color{ink}\normalsize
+  Jiayu Wen\quad{\small Student ID: 3036514215}\hfill
+  Jiachang Zhang\quad{\small Student ID: 3036512970}}\par
 \vspace{6pt}\hrule height 0.7pt\vspace{12pt}
 \endgroup
 
@@ -83,10 +91,16 @@
 
 \input{section1}
 \input{section2}
+\begingroup
+\renewcommand{\topfraction}{.88}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.78}
 \input{section3}
 \FloatBarrier
+\endgroup
 \input{section4}
-% \input{section5} % Placeholder for Discussion and Conclusion
+\FloatBarrier
+\input{section5}
 
 \begingroup
 \small
